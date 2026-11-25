@@ -1145,7 +1145,7 @@ function render(){
   const ws=new Date(now);ws.setDate(now.getDate()-((now.getDay()+6)%7));
   const _we=new Date(ws.getTime()+4*864e5);
   $('bLeft').textContent=now.toLocaleDateString('en-AU',{weekday:'short'}).replace('.','')+' '+String(now.getDate()).padStart(2,'0')+'-'+MN[now.getMonth()]+'-'+now.getFullYear();
-  {const w0=iso(ws),w1=iso(new Date(ws.getTime()+6*864e5)),nmw=entries.some(e=>e.nm&&e.d>=w0&&e.d<=w1);$('bWeek').textContent='Week-'+(nmw?info(iso(now),true).w:cur.w)+' ('+dm(ws)+'-'+dm(_we)+')'}
+  const w0=iso(ws),w1=iso(new Date(ws.getTime()+6*864e5)),nmw=entries.some(e=>e.nm&&e.d>=w0&&e.d<=w1),mcur=nmw?info(iso(now),true):cur;$('bWeek').textContent='Week-'+mcur.w+' ('+dm(ws)+'-'+dm(_we)+')';
   const X=cf==='exp',F=X?sumX:sum,has=e=>X?(!!e.x||!!e.ln):(!e.x&&!e.ln),R=(n,l,k)=>row(n,l,k,F);
   const dayRows=['MON','TUE','WED','THU','FRI','SAT','SUN'].map((n,i)=>{const dt=new Date(ws);dt.setDate(ws.getDate()+i);const k=iso(dt);if(i>4&&!entries.some(e=>e.d===k&&has(e))&&k!==iso(now))return '';return R(n,entries.filter(e=>e.d===k),k)}).join('');
   const weekRows=[1,2,3,4,5].map(n=>R('Week '+n,E.filter(x=>x.ym===cur.ym&&x.w===n).map(x=>x.e))).join('');
@@ -1155,7 +1155,7 @@ function render(){
   let yearRows='',yIdx=0;for(let y=BIZ_FY;y<=Math.max(BIZ_FY,fy)+1;y++){if(y===fy)yIdx=y-BIZ_FY;yearRows+=R('FY'+String(y).slice(2),E.filter(x=>x.y===y).map(x=>x.e))}
   const _w1=new Date(ws);_w1.setDate(ws.getDate()+6);
   const wkE=entries.filter(e=>e.d>=iso(ws)&&e.d<=iso(_w1)),wkV=wkE.reduce((a,e)=>a+amt(e),0),wkD=new Set(wkE.filter(e=>!e.x&&!e.ln&&amt(e)>0).map(e=>e.d)).size,WTd=(()=>{try{return CFG.dt||1000}catch(e){return 1000}})()*Math.max(1,wkD);
-  const moV=E.filter(x=>x.ym===cur.ym).reduce((a,x)=>a+amt(x.e),0);
+  const moV=E.filter(x=>x.ym===mcur.ym).reduce((a,x)=>a+amt(x.e),0);
   const tg=(l,v,t)=>{const p=Math.round(v/t*100),k=n=>'A$'+Math.round(n).toLocaleString('en-AU');
     return `<div class="tg r1${p>=100?' hit':''}"><span>${l} <b>${p}%</b></span><div class="tgb"><i style="width:${Math.min(100,p)}%"></i></div><span>${kc(v)}/${kc(t).slice(2)}</span></div>`};
   const tgHtml=`<div class="card top tgc">${tg('Week',wkV,WTd)}${tg('Month',moV,MT)}</div>`;
@@ -1561,7 +1561,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='25 Nov 2026, 14:10 (Week label follows next-month entries)';
+const APPV='25 Nov 2026, 14:25 (Month bar follows next-month week)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
