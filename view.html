@@ -1565,7 +1565,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='27 Nov 2026, 21:10 (Next-month flag moves the whole week everywhere)';
+const APPV='30 Nov 2026, 09:00 (Notifications: weekly backup and payment reminders via Cloudflare)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -2551,6 +2551,53 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#px_save,#
 if(window.BMP_VIEW)(function(){const add=()=>{try{const g=$('gcard');if(!g||PX||$('pxd'))return;
   g.insertAdjacentHTML('beforeend','<details id="pxd" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Connect with a link instead</summary><div class="hint">Paste the link and the view key you were given. Stored on this device only.</div><label>Web app link<input id="px_u" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label><label>Key<input id="px_k" placeholder="paste key" autocomplete="off" autocapitalize="off"></label><button type="button" class="mini" id="px_save" style="width:100%;margin-top:8px">Connect</button><div class="hint" id="px_m"></div></details>')}catch(e){}};
   add();window.addEventListener('load',add)})();
+
+/* ===== Notifications (Cloudflare service) ===== */
+const NTK='bmpNotif';let NT=null;try{NT=JSON.parse(localStorage.getItem(NTK)||'null')}catch(e){}
+const ntOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ntHome=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+async function ntCall(path,body){const r=await fetch(NT.u.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'X-Key':NT.k,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(r.status===403?'wrong key':r.status===404?'not subscribed yet':'service said '+r.status);return r.json()}
+const ntSub=async()=>{const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()};
+const ntKey=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function ntItems(){const out=[],now=Date.now(),at=(k,h,m)=>new Date(k+'T'+pad2(h)+':'+pad2(m||0)+':00').getTime();
+  const d=new Date();d.setHours(16,0,0,0);while(d.getDay()!==5||d.getTime()<now+6e4)d.setDate(d.getDate()+1);
+  for(let i=0;i<6;i++){const k=iso(d);out.push({id:'bk-'+k,at:d.getTime(),title:'BMP Hub',body:'Weekly backup: tap Backup to Drive'});d.setDate(d.getDate()+7)}
+  try{forecast().ev.forEach(x=>{if(/^Mainfreight|^Salary \+ super/.test(x.t)||x.a>0)return;
+    const t=at(x.d,8);if(t>now)out.push({id:'ev-'+x.d+'-'+x.t.slice(0,24),at:t,title:'BMP Hub',body:x.t+' is due today'});
+    if(/BAS|PAYG/.test(x.t)){const y=new Date(x.d+'T12:00:00');y.setDate(y.getDate()-1);const t2=at(iso(y),17);if(t2>now)out.push({id:'ev1-'+x.d+'-'+x.t.slice(0,20),at:t2,title:'BMP Hub',body:x.t+' is due tomorrow'})}})}catch(e){}
+  return out.sort((a,b)=>a.at-b.at).slice(0,60)}
+async function ntSync(force){try{if(!NT||!ntOk()||Notification.permission!=='granted')return;
+  const last=+localStorage.getItem('bmpNtLast')||0;if(!force&&Date.now()-last<18e5)return;
+  const sub=await ntSub();if(!sub)return;await ntCall('/schedule',{endpoint:sub.endpoint,items:ntItems()});localStorage.setItem('bmpNtLast',Date.now())}catch(e){}}
+async function ntOn(){if(!ntHome())throw new Error('Open BMP Hub from its Home Screen icon first');
+  if((await Notification.requestPermission())!=='granted')throw new Error('Allow notifications for BMP Hub in iPhone Settings');
+  const reg=await navigator.serviceWorker.ready,{key}=await ntCall('/vapid');
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntKey(key)});
+  await ntCall('/subscribe',{sub:sub.toJSON()});await ntSync(true)}
+function ntHtml(){const on=!!NT,perm=ntOk()?Notification.permission:'unsupported';
+  return `<div class="card tl" id="ntc"><div class="pfh">Notifications</div>`+
+  (!on?`<div class="hint">Reminders for the weekly backup and payments coming due (BAS, PAYG, bills). Paste the service link and key from your Cloudflare setup. Stored on this device only.</div>
+  <label>Service link<input id="nt_u" placeholder="https://bmp-push.yourname.workers.dev" autocomplete="off" autocapitalize="off"></label>
+  <label>Key<input id="nt_k" placeholder="paste key" autocomplete="off" autocapitalize="off"></label>
+  <button type="button" class="mini" id="nt_save" style="width:100%;margin-top:8px">Connect</button><div class="hint" id="nt_m"></div>`
+  :`<div class="hint">${perm==='granted'?'On. Reminders arrive on this phone, even when the app is closed.':perm==='unsupported'?'This browser cannot receive notifications. Open BMP Hub from its Home Screen icon.':'Connected. Tap Turn on to allow notifications on this phone.'}</div>
+  ${perm==='granted'?'':'<button type="button" class="mini" id="nt_on" style="width:100%;margin-top:8px">Turn on</button>'}
+  <button type="button" class="mini" id="nt_test" style="width:100%;margin-top:8px">Send test notification</button>
+  <button type="button" class="mini" id="nt_off" style="width:100%;margin-top:8px">Disconnect</button><div class="hint" id="nt_m"></div>`)+`</div>`}
+if(!window.BMP_VIEW){(function(){const t0=toolsView;toolsView=function(){t0();try{if(tl==='dat'){$('tools').insertAdjacentHTML('beforeend',ntHtml());fit()}}catch(e){}};
+document.addEventListener('click',async e=>{const b=e.target.closest('#nt_save,#nt_on,#nt_test,#nt_off');if(!b)return;const m=$('nt_m'),say=t=>{if(m)m.textContent=t};
+  try{if(b.id==='nt_off'){try{const s=await ntSub();if(s){await ntCall('/unsubscribe',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(x){}
+      try{localStorage.removeItem(NTK)}catch(x){}NT=null;toolsView();return}
+    if(b.id==='nt_save'){const u=($('nt_u').value||'').trim(),k=($('nt_k').value||'').trim();
+      if(!/^https:\/\/[^\s]+$/.test(u)||k.length<16){say('Check the link (starts with https://) and the key.');return}
+      say('Testing...');NT={u,k};await ntCall('/vapid');try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(x){}
+      toolsView();return}
+    if(b.id==='nt_on'){say('Turning on...');await ntOn();toolsView();return}
+    if(b.id==='nt_test'){say('Sending...');const s=await ntSub();if(!s){say('Tap Turn on first.');return}const r=await ntCall('/test',{endpoint:s.endpoint});say(r.ok?'Sent. It should appear in a few seconds.':'Phone service refused it ('+r.status+')')}
+  }catch(err){NT=NT&&localStorage.getItem(NTK)?NT:null;say('Could not do that: '+((err&&err.message)||'unknown'))}
+},true)})();
+setTimeout(()=>ntSync(),7000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>ntSync(),3000)})}
 
 /* ===== Monthly payment advice (read from the private "Monthly" tab) ===== */
 let ADV={},advBusy=false;
