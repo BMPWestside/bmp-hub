@@ -1123,11 +1123,12 @@ const amt=e=>e.a!==undefined?e.a:(e.del||0)+(e.pu||0);
 
 const fyOf=ym=>{const Y=+ym.slice(0,4),M=+ym.slice(5);return M>=7?Y+1:Y}; /* Australian financial year: 1 Jul - 30 Jun */
 const BIZ_YM='2026-10',BIZ_FY=2027; /* business started 28-Sep-2026 = Mainfreight October week 1 */
-let NMW=null,NMWN=-1;
-function nmWk(){if(!NMW||NMWN!==entries.length){NMW=new Set();NMWN=entries.length;entries.forEach(e=>{if(e.nm&&e.d){const d=new Date(e.d+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));NMW.add(iso(d))}})}return NMW}
+let NMW=null,NMWN=-1,NMM=new Set();
+const nmYm=m=>{const tq=new Date(m);tq.setDate(m.getDate()+3);return iso(new Date(tq.getFullYear(),tq.getMonth()+1,1)).slice(0,7)};
+function nmWk(){if(!NMW||NMWN!==entries.length){NMW=new Set();NMM=new Set();NMWN=entries.length;entries.forEach(e=>{if(e.nm&&e.d){const d=new Date(e.d+'T00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));NMW.add(iso(d));NMM.add(nmYm(d))}})}return NMW}
 function info(ds,nm){const d=new Date(ds+'T00:00');const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));if(!nm&&nmWk().has(iso(m)))nm=true; /* flagging one entry moves the whole week to next month's Week 1 */
-  const th=new Date(m);th.setDate(m.getDate()+6);let ym=iso(th).slice(0,7),y,w=Math.floor((th.getDate()-1)/7)+1; /* a week belongs to the month it ends in: the week containing the 1st is that month's Week 1 */
-  if(nm){const tq=new Date(m);tq.setDate(m.getDate()+3);const t=new Date(tq.getFullYear(),tq.getMonth()+1,1);ym=iso(t).slice(0,7);w=1} /* 'Next month' is counted from the week's Thursday month, as before, so entries already flagged keep their month */
+  const th=new Date(m);th.setDate(m.getDate()+6);let ym=iso(th).slice(0,7),y,w=Math.floor((th.getDate()-1)/7)+1;if(!nm&&NMM.has(ym))w++; /* weeks moved into this month take Week 1, so this month's own weeks follow them */ /* a week belongs to the month it ends in: the week containing the 1st is that month's Week 1 */
+  if(nm){ym=nmYm(m);w=1} /* 'Next month' is counted from the week's Thursday month, as before, so entries already flagged keep their month */
   y=fyOf(ym);return{ds,ym,y,w}}
 const sum=l=>{const de=l.reduce((a,e)=>a+(e.a!==undefined?e.a:(e.del||0)),0),pu=l.reduce((a,e)=>a+(e.pu||0),0);return[de,pu]};
 const sumX=l=>{let r=0,sa=0,p=0;l.forEach(e=>{if(e.x){const c=e.cat||'';if(/repayment|\(ATO\)/i.test(c))p+=e.x;else if(/^(salary|superannuation)/i.test(c))sa+=e.x;else r+=e.x}});return[r,sa,p]};
@@ -1152,7 +1153,8 @@ function render(){
   const w0=iso(ws),w1=iso(new Date(ws.getTime()+6*864e5)),nmw=entries.some(e=>e.nm&&e.d>=w0&&e.d<=w1),mcur=nmw?info(iso(now),true):cur;$('bWeek').textContent='Week-'+mcur.w+' ('+dm(ws)+'-'+dm(_we)+')';
   const X=cf==='exp',F=X?sumX:sum,has=e=>X?(!!e.x||!!e.ln):(!e.x&&!e.ln),R=(n,l,k)=>row(n,l,k,F);
   const dayRows=['MON','TUE','WED','THU','FRI','SAT','SUN'].map((n,i)=>{const dt=new Date(ws);dt.setDate(ws.getDate()+i);const k=iso(dt);if(i>4&&!entries.some(e=>e.d===k&&has(e))&&k!==iso(now))return '';return R(n,entries.filter(e=>e.d===k),k)}).join('');
-  const weekRows=[1,2,3,4,5].map(n=>R('Week '+n,E.filter(x=>x.ym===cur.ym&&x.w===n).map(x=>x.e))).join('');
+  const wks=ym=>E.some(x=>x.ym===ym&&x.w>5)?[1,2,3,4,5,6]:[1,2,3,4,5];
+  const weekRows=wks(cur.ym).map(n=>R('Week '+n,E.filter(x=>x.ym===cur.ym&&x.w===n).map(x=>x.e))).join('');
   const fy=fyOf(cur.ym);let monthRows='',mIdx=0,mN=0;
   for(let i=0;i<12;i++){const mm=(6+i)%12,yy=i<6?fy-1:fy,k=yy+'-'+String(mm+1).padStart(2,'0');if(k<BIZ_YM)continue;
     if(k===cur.ym)mIdx=mN;mN++;monthRows+=R(MN[mm]+' '+String(yy).slice(2),E.filter(x=>x.ym===k).map(x=>x.e))}
@@ -1432,7 +1434,7 @@ function repBuild(){
   }else if(rt==='month'){
     const k=iso(new Date(y,m,1)).slice(0,7);list=E.filter(x=>x.ym===k).map(x=>x.e);
     t=FM[m]+' '+y;
-    rows=[1,2,3,4,5].map(n=>['Week '+n,E.filter(x=>x.ym===k&&x.w===n).map(x=>x.e)]);
+    rows=(E.some(x=>x.ym===k&&x.w>5)?[1,2,3,4,5,6]:[1,2,3,4,5]).map(n=>['Week '+n,E.filter(x=>x.ym===k&&x.w===n).map(x=>x.e)]);
     const wn=new Set(E.filter(x=>x.ym===k).map(x=>x.w)).size;
     A=[['Days worked',String(dw(list))],['Avg per day worked',av(list,dw(list))],['Avg per hour (12 hrs/day)',hr(list)],['Avg per week',av(list,wn)]];
   }else if(rt==='quarter'){
@@ -1565,7 +1567,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='30 Nov 2026, 09:00 (Notifications: weekly backup and payment reminders via Cloudflare)';
+const APPV='30 Nov 2026, 09:20 (Weeks after a moved week now count on: 30-04 is Week-2)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
