@@ -1,0 +1,32 @@
+name: Deploy notification service
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-worker.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Find or create storage
+        working-directory: worker
+        run: |
+          npm i --no-audit --no-fund wrangler@4
+          find_id() { npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).find(x=>/bmp-push-state$/.test(x.title));console.log(a?a.id:"")})'; }
+          ID=$(find_id)
+          if [ -z "$ID" ]; then npx wrangler kv namespace create bmp-push-state; ID=$(find_id); fi
+          test -n "$ID"
+          sed -i "s/REPLACED_BY_DEPLOY/$ID/" wrangler.toml
+      - name: Deploy
+        working-directory: worker
+        run: |
+          npx wrangler deploy | tee out.txt
+          printf '%s' "${{ secrets.APP_KEY }}" | npx wrangler secret put APP_KEY
+          echo "### Notification service link" >> "$GITHUB_STEP_SUMMARY"
+          grep -o 'https://[^ ]*workers.dev' out.txt | head -1 >> "$GITHUB_STEP_SUMMARY"
