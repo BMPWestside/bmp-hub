@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BMP Test">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#030d1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>BMP Hub · Profile test</title>
+<style>
+  :root{--bg:#030d1f;--card:#0D2A5E;--cyan:#1FA6E0;--gold:#D4B26D;--ok:#3ccf8e;--bad:#ff7a8a;--txt:#eaf2ff;--mut:#9db4e0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,system-ui,sans-serif;
+       padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+  h1{font-size:22px;margin:0 0 4px;color:var(--gold)}
+  p.sub{margin:0 0 18px;color:var(--mut);font-size:14px}
+  .card{background:var(--card);border:1px solid rgba(212,178,109,.35);border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card p{margin:0 0 12px;color:var(--mut);font-size:14px}
+  button{width:100%;border:0;border-radius:12px;padding:14px;font:600 16px -apple-system,system-ui;
+         background:var(--cyan);color:#021226;margin-top:6px}
+  button.sec{background:transparent;color:var(--cyan);border:1px solid var(--cyan)}
+  .res{margin-top:10px;font-size:14px;min-height:20px}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  ul{list-style:none;padding:0;margin:0;font-size:14px}
+  li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  li:last-child{border:0}
+</style>
+</head>
+<body>
+<h1>BMP Hub · Profile test</h1>
+<p class="sub">Open this from the icon the profile installed, then run the three tests.</p>
+
+<div class="card">
+  <h2>1 · How this was opened</h2>
+  <ul id="env"></ul>
+</div>
+
+<div class="card">
+  <h2>2 · Face ID</h2>
+  <p>Set up once, then tap Unlock. It should show the Face ID prompt.</p>
+  <button id="fidSetup">Set up Face ID</button>
+  <button id="fidUnlock" class="sec">Unlock with Face ID</button>
+  <div class="res" id="fidRes"></div>
+</div>
+
+<div class="card">
+  <h2>3 · Notifications</h2>
+  <p>Allow notifications, then send a test. It arrives after 5 seconds. If you don't see a banner, swipe down to check Notification Centre.</p>
+  <button id="nAllow">Allow notifications</button>
+  <button id="nTest" class="sec">Send test notification</button>
+  <div class="res" id="nRes"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const set=(id,msg,ok)=>{const e=$(id);e.textContent=msg;e.className='res '+(ok===true?'ok':ok===false?'bad':'')};
+const standalone = window.navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
+
+function env(){
+  const rows=[
+    ['Opened as home-screen app', standalone],
+    ['Face ID / passkeys available', !!window.PublicKeyCredential],
+    ['Notifications API', 'Notification' in window],
+    ['Push API', 'PushManager' in window],
+    ['Service worker', 'serviceWorker' in navigator],
+    ['Notification permission', 'Notification' in window ? Notification.permission : 'n/a'],
+  ];
+  $('env').innerHTML=rows.map(([k,v])=>{
+    const t=v===true?'✅ Yes':v===false?'❌ No':v;
+    return `<li><span>${k}</span><b>${t}</b></li>`}).join('');
+}
+env();
+
+let reg=null;
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(r=>navigator.serviceWorker.ready).then(r=>{reg=r}).catch(()=>{});
+}
+
+// ---- Face ID (passkey on this device) ----
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+
+$('fidSetup').onclick=async()=>{
+  try{
+    if(!window.PublicKeyCredential) return set('fidRes','Face ID isn\'t available here.',false);
+    const ok=await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if(!ok) return set('fidRes','No Face ID / Touch ID found on this device.',false);
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:rnd(32),
+      rp:{name:'BMP Hub'},
+      user:{id:rnd(16),name:'BMP Hub owner',displayName:'BMP Hub'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+      timeout:60000
+    }});
+    localStorage.setItem('bmpFaceIdCred',b64(cred.rawId));
+    set('fidRes','✅ Face ID set up. Now tap Unlock.',true);
+  }catch(e){set('fidRes','Setup failed: '+(e.message||e.name),false)}
+};
+
+$('fidUnlock').onclick=async()=>{
+  try{
+    const id=localStorage.getItem('bmpFaceIdCred');
+    const opts={challenge:rnd(32),userVerification:'required',timeout:60000};
+    if(id) opts.allowCredentials=[{type:'public-key',id:unb64(id)}];
+    await navigator.credentials.get({publicKey:opts});
+    set('fidRes','✅ Unlocked with Face ID — this works.',true);
+  }catch(e){set('fidRes','Unlock failed: '+(e.message||e.name),false)}
+};
+
+// ---- Notifications ----
+$('nAllow').onclick=async()=>{
+  try{
+    if(!('Notification' in window)){
+      return set('nRes', standalone
+        ? '❌ Notifications aren\'t available in an icon installed from a profile.'
+        : 'Open this from the home-screen icon, not Safari.', false);
+    }
+    const p=await Notification.requestPermission();
+    env();
+    set('nRes', p==='granted'?'✅ Allowed. Now send a test.':'Permission: '+p, p==='granted');
+  }catch(e){set('nRes','Failed: '+(e.message||e.name),false)}
+};
+
+$('nTest').onclick=async()=>{
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted')
+      return set('nRes','Tap "Allow notifications" first.',false);
+    const r=reg||await navigator.serviceWorker.ready;
+    set('nRes','Sending in 5 seconds…');
+    setTimeout(()=>{
+      r.showNotification('BMP Hub',{body:'Test notification from your profile app ✅',icon:'icon-192.png',badge:'icon-192.png'})
+        .then(()=>set('nRes','✅ Sent. Did it show on your screen?',true))
+        .catch(e=>set('nRes','Failed: '+(e.message||e.name),false));
+    },5000);
+  }catch(e){set('nRes','Failed: '+(e.message||e.name),false)}
+};
+</script>
+</body>
+</html>
