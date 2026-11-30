@@ -26,6 +26,7 @@ jobs:
       - name: Deploy
         working-directory: worker
         run: |
+          set -o pipefail
           npx wrangler deploy | tee out.txt
           printf '%s' "${{ secrets.APP_KEY }}" | npx wrangler secret put APP_KEY
           echo "### Notification service link" >> "$GITHUB_STEP_SUMMARY"
