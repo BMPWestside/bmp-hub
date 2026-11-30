@@ -1,0 +1,46 @@
+name: Deploy WingMan alert service
+on:
+  push:
+    branches: [main]
+    paths: ['worker-wingman/**', '.github/workflows/deploy-wingman.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Find or create storage
+        working-directory: worker-wingman
+        run: |
+          npm i --no-audit --no-fund wrangler@4
+          find_id() { npx wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).find(x=>/wingman-push-state$/.test(x.title));console.log(a?a.id:"")})'; }
+          ID=$(find_id)
+          if [ -z "$ID" ]; then npx wrangler kv namespace create wingman-push-state; ID=$(find_id); fi
+          test -n "$ID"
+          sed -i "s/REPLACED_BY_DEPLOY/$ID/" wrangler.toml
+      - name: Register workers.dev name
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain
+          CUR=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API")
+          echo "$CUR" | sed 's/[^{}:,"a-zA-Z0-9_.-]//g' | head -c 300; echo
+          if echo "$CUR" | grep -Eq '"subdomain": *"'; then echo "workers.dev name already set"; exit 0; fi
+          for N in bmpwestside bmpwestside-hub bmp-westside bmpwestside-au; do
+            R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$N\"}" "$API")
+            if echo "$R" | grep -q '"success":true'; then echo "registered $N"; exit 0; fi
+            if echo "$R" | grep -q '"code": *10036'; then echo "workers.dev name already set"; exit 0; fi
+            echo "$N not available: $R" | head -c 300; echo
+          done
+          echo "Could not register a name; continuing"
+      - name: Deploy
+        working-directory: worker-wingman
+        run: |
+          set -o pipefail
+          npx wrangler deploy | tee out.txt
+          true
+          echo "### WingMan alert service link" >> "$GITHUB_STEP_SUMMARY"
+          grep -o 'https://[^ ]*workers.dev' out.txt | head -1 >> "$GITHUB_STEP_SUMMARY"
