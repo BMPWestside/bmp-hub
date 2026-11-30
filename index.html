@@ -1285,19 +1285,32 @@ async function flushOps(){
     pendingOps=[];savePops();updBadge();return true;
   }catch(err){return false}finally{flushing=false}
 }
+let lsBusy=false;
 async function loadSheet(){
+  if(lsBusy||asBusy)return; /* never read the sheet while an append is in flight: that is how an entry showed twice */
+  lsBusy=true;
   try{
     if(pendingOps.length&&!(await flushOps()))return;
     const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:SID,range:'Untitled!A2:J5000'});
+    if(asBusy)return;
     const vals=(r.payload&&r.payload.values)||[];
     const es=editing?sig(editing):null;
-    entries=vals.map(parseRow).filter(Boolean).concat(entries.filter(e=>!e.s));
+    const rows=vals.map(parseRow).filter(Boolean),have={};rows.forEach(e=>{const k=sig(e);have[k]=(have[k]||0)+1});
+    entries=rows.concat(entries.filter(e=>{if(e.s)return false;if(e.p&&have[sig(e)]>0){have[sig(e)]--;return false}return true})); /* a tried entry that is already in the sheet is not added again */
     if(es){const f=entries.find(e=>sig(e)===es);if(f)editing=f;else{editing=null;clearForm();setEdit(null)}}
     persist();render();
-  }catch(err){}
+  }catch(err){}finally{lsBusy=false}
 }
 async function sync(list){
   if(!list.length)return;
+  /* entries tried before (app closed or signal dropped mid-save) may already be in the sheet: check first, never add twice */
+  if(list.some(e=>e.p)){try{
+    const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:SID,range:'Untitled!A2:J5000'});
+    const have={};((r.payload&&r.payload.values)||[]).map(parseRow).filter(Boolean).forEach(e=>{const k=sig(e);have[k]=(have[k]||0)+1});
+    entries.forEach(e=>{if(e.s){const k=sig(e);if(have[k]>0)have[k]--}});
+    list=list.filter(e=>{const k=sig(e);if(e.p&&have[k]>0){have[k]--;e.s=true;return false}return true});persist();
+    if(!list.length)return}catch(x){return}}
+  list.forEach(e=>{e.p=1});persist();
   const rows=list.map(e=>{const de=e.a!==undefined?e.a:(e.del||0),pu=e.pu||0;return[e.d,dayName(e.d),de,pu,de+pu,e.nm?'Next month':'',e.x||'',e.cat||'',e.note||'',e.ln||'']});
   try{
     if(list.some(e=>e.x||e.ln)){try{await ensureHdr()}catch(x){if(x&&x.code)throw x}}
@@ -1313,7 +1326,7 @@ async function sync(list){
 }
 let asBusy=false;
 async function autoSync(){
-  if(asBusy)return;
+  if(asBusy||lsBusy)return;
   const un=entries.filter(e=>!e.s);
   if(!un.length&&!pendingOps.length)return;
   if(!navigator.onLine){say('Offline: saved on this device. It will sync automatically when you are back online.');return}
@@ -1566,7 +1579,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='30 Nov 2026, 09:20 (Weeks after a moved week now count on: 30-04 is Week-2)';
+const APPV='30 Nov 2026, 14:20 (Fix: entries no longer show twice after saving)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
