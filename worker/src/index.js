@@ -2,7 +2,7 @@
 // Holds only short reminder texts (no amounts) and this phone's push address.
 // The app tells it what is coming up; every 5 minutes it sends whatever is due.
 const enc = new TextEncoder();
-const ORIGINS = ['https://bmpwestside.github.io'];
+const ORIGINS = ['https://bmpwestside.github.io', 'https://imadala1234.github.io']; /* BMP Hub, WingMan */
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; a.forEach(x => { o.set(x, p); p += x.length; }); return o; };
 const b64u = (buf) => { let s = ''; new Uint8Array(buf).forEach(c => (s += String.fromCharCode(c))); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
