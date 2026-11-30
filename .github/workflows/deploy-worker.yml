@@ -23,6 +23,18 @@ jobs:
           if [ -z "$ID" ]; then npx wrangler kv namespace create bmp-push-state; ID=$(find_id); fi
           test -n "$ID"
           sed -i "s/REPLACED_BY_DEPLOY/$ID/" wrangler.toml
+      - name: Register workers.dev name
+        run: |
+          API=https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain
+          CUR=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API")
+          echo "$CUR" | sed 's/[^{}:,"a-zA-Z0-9_.-]//g' | head -c 300; echo
+          if echo "$CUR" | grep -q '"subdomain":"'; then echo "workers.dev name already set"; exit 0; fi
+          for N in bmpwestside bmpwestside-hub bmp-westside bmpwestside-au; do
+            R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$N\"}" "$API")
+            if echo "$R" | grep -q '"success":true'; then echo "registered $N"; exit 0; fi
+            echo "$N not available: $R" | head -c 300; echo
+          done
+          exit 1
       - name: Deploy
         working-directory: worker
         run: |
