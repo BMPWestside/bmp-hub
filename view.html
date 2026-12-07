@@ -1581,7 +1581,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='7 Dec 2026, 21:05 (Home: truck animation moved below quick actions, full width)';
+const APPV='7 Dec 2026, 21:15 (Fix: days change shows a plain number)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -2702,9 +2702,9 @@ function wkStat(r){const L=entries.filter(e=>e.d>=r[0]&&e.d<=r[1]&&!e.ln),a=agg(
   let del=0,pu=0;const days=new Set();L.forEach(e=>{if(e.x)return;del+=+e.del||0;pu+=+e.pu||0;if((+e.del||0)+(+e.pu||0)>0)days.add(e.d)});
   return{inc:a.I,exp:a.X,pro:a.P,del,pu,days:days.size}}
 function wkHtml(){const t=wkStat(wkRng(0)),p=wkStat(wkRng(-1)),r=wkRng(0);
-  const df=(a,b,neg)=>{const d=a-b;if(!d)return'<span>-</span>';const up=d>0;return `<span class="${neg?(up?'cr':'cg'):(up?'cg':'cr')}">${up?'▲':'▼'} ${kN(Math.abs(d))}</span>`};
+  const df=(a,b,neg,n)=>{const d=a-b;if(!d)return'<span>-</span>';const up=d>0;return `<span class="${neg?(up?'cr':'cg'):(up?'cg':'cr')}">${up?'▲':'▼'} ${n?Math.abs(d):kN(Math.abs(d))}</span>`};
   const row=(l,o)=>`<div class="pfr"><span>${l}</span><span>${o.days}</span><span>${kN(o.inc)}</span><span>${kN(o.exp)}</span><span>${kN(o.pro)}</span></div>`;
-  return `<div class="card pf" id="wkc"><div class="pfh">This week · ${dAU(r[0])} to ${dAU(r[1])}</div><div class="pfr h"><span></span><span>Days</span><span>Income</span><span>Expense</span><span>Profit</span></div>${row('This week',t)}${row('Last week',p)}<div class="pfr chg"><span>Change</span>${df(t.days,p.days)}${df(t.inc,p.inc)}${df(t.exp,p.exp,1)}${df(t.pro,p.pro)}</div></div>`}
+  return `<div class="card pf" id="wkc"><div class="pfh">This week · ${dAU(r[0])} to ${dAU(r[1])}</div><div class="pfr h"><span></span><span>Days</span><span>Income</span><span>Expense</span><span>Profit</span></div>${row('This week',t)}${row('Last week',p)}<div class="pfr chg"><span>Change</span>${df(t.days,p.days,0,1)}${df(t.inc,p.inc)}${df(t.exp,p.exp,1)}${df(t.pro,p.pro)}</div></div>`}
 function taxHtml(){const cur=info(todayK()).ym,fy=fyOf(cur),Y=agg(e=>info(e.d,e.nm).y===fy),M=agg(e=>info(e.d,e.nm).ym===cur),rate=(+CFG.tax||0)/100;
   const should=Math.max(0,Y.P)*rate,list=ST.tax.filter(t=>fyOf(info(t.d).ym)===fy).sort((a,b)=>a.d<b.d?1:-1),done=list.reduce((a,t)=>a+(+t.a||0),0),gap=should-done;
   return `<div class="card pf" id="txc"><div class="pfh">Company tax set-aside tracker · FY${String(fy).slice(2)}</div>
