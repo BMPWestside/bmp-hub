@@ -1046,6 +1046,29 @@ html body .card.tabs .tab[data-t="form"]:not(#_):not(#__):not(#___):not(#____),h
 html.view #fab{display:none!important}
 #fab svg{transition:transform .25s ease}
 #fab.x svg{transform:rotate(45deg)}
+
+/* budgets */
+html body #home .bdc .pfh .bdn,.bdr.near .bdt b{color:#f5c86a}
+html body #home .bdc .bdl{max-height:104px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;scrollbar-width:none}
+html body #home .bdc .bdl::-webkit-scrollbar{display:none}
+.bdr .bdt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px}
+.bdr .bdt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdr .bdt b{white-space:nowrap;font-size:12.5px}.bdr .bdt small{opacity:.65;font-weight:600}
+.bdr .bdb{height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:3px}
+.bdr .bdb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#1e90ff,#4db2ff)}
+.bdr.near .bdb i{background:linear-gradient(90deg,#d99a2b,#f5c86a)}
+.bdr.over .bdb i{background:linear-gradient(90deg,#d93a3a,#ff6b5e)}.bdr.over .bdt b{color:#ff7a6e}
+@media (min-width:900px) and (min-height:520px){html body #home .bdc{grid-column:1/-1}}
+#tools .bde{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto;scrollbar-width:none;margin:4px 0 2px}
+#tools .bde::-webkit-scrollbar{display:none}
+#tools .bdrow{display:grid;grid-template-columns:minmax(0,1fr) 96px 22px;gap:8px;align-items:center}
+#tools .bdrow span{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tools .bdrow small{display:block;font-size:11px;opacity:.6}
+#tools .bdrow input{width:100%;text-align:right;padding:5px 6px;font-size:12.5px}
+#tools .bdrow b{color:#ff7a8a;text-align:center;cursor:pointer}
+#tools .bdadd{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:6px;align-items:center;margin-top:8px}
+#tools .bdadd select{max-width:none;width:100%}#tools .bdadd input{width:100%;padding:5px 6px}
+#tools .bdadd button.mini{padding:7px 14px}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem("lk")||"null").pin)document.documentElement.classList.add("locked")}catch(e){}</script>
 </head>
@@ -1581,7 +1604,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='7 Dec 2026, 21:40 (Fix: home page no longer moves sideways)';
+const APPV='11 Dec 2026, 23:45 (Budgets: monthly limits in Tools, bars on Home)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -1635,7 +1658,7 @@ const inp=(id,v,ex)=>`<input id="${id}" value="${esc(v)}" ${ex||''}>`;
 const lockHtml=()=>`<div class="pfh">App lock</div>${LK&&LK.pin?`<div class="hint">Lock is ON${LK.cred?' with Face ID (your PIN is the backup)':' (PIN only)'}. Locks after 1 minute away.</div><div class="two2">${LK.cred?'<span></span>':'<button type="button" class="mini" id="b_fid">Turn on Face ID</button>'}<button type="button" class="mini" id="b_lkoff">Turn off</button></div>`:`<button type="button" class="mini" id="b_lkon">Set up Face ID lock</button><div class="hint">You will choose a 4-digit PIN as a backup, then Face ID is turned on.</div>`}`;
 function toolsView(){
   if(!WL&&(tl==='mgr'||tl==='debt'))tl='set';
-  const seg=['set:Setup','rec:Recurring','dat:Backup'].map(s=>{const[k,n]=s.split(':');return`<button type="button" class="seg${tl===k?' on':''}" data-tl="${k}">${n}</button>`}).join('');
+  const seg=['set:Setup','rec:Recurring',...(window.BMP_VIEW?[]:['bud:Budgets']),'dat:Backup'].map(s=>{const[k,n]=s.split(':');return`<button type="button" class="seg${tl===k?' on':''}" data-tl="${k}">${n}</button>`}).join('');
   let b='';
   if(tl==='set')b=`<div class="card tl"><label>GST registered<select id="c_gst"><option value="1"${CFG.gst?' selected':''}>Yes</option><option value="0"${CFG.gst?'':' selected'}>No</option></select></label>
 <label>Income I enter is<select id="c_inc"><option value="ex"${CFG.incGst==='ex'?' selected':''}>Excluding GST</option><option value="inc"${CFG.incGst==='inc'?' selected':''}>Including GST</option></select></label>
@@ -1652,6 +1675,7 @@ function toolsView(){
 <div class="rems">${REM.map((r,i)=>`<div class="rr"><input data-ri="${i}" data-f="n" value="${esc(r.n)}" placeholder="Name"><input type="date" data-ri="${i}" data-f="d" value="${esc(r.d)}"><input type="number" inputmode="numeric" data-ri="${i}" data-f="km" value="${esc(r.km)}" placeholder="at km"><b data-del="${i}">✕</b></div>`).join('')}</div>
 <div class="hint">Add a date, a service km, or both. Items due within 30 days (or 1,000 km) show on the Cashflow tab.</div>
 <div class="two2"><button type="button" class="mini" id="b_radd">+ Add item</button><button type="button" class="mini" id="b_rics">Add to Calendar</button></div></div>`;
+  else if(tl==='bud')b=budToolsHtml();
   else if(tl==='rec')b=recHtml();
   else if(tl==='debt')b=debtHtml();
   else if(tl==='mgr')b=mgrHtml();
@@ -1661,7 +1685,7 @@ function toolsView(){
 <div class="two2"><button type="button" class="mini" id="b_fypdf">PDF</button><button type="button" class="mini" id="b_fycsv">CSV</button></div>
 <div class="hint">Bottom bar too low or cut off? Raise it: <button type="button" class="mini" data-nl="-8">Lower</button> <button type="button" class="mini" data-nl="8">Raise</button> (now <span id="nlv">${(()=>{try{return +localStorage.getItem('navlift')||0}catch(e){return 0}})()}</span>)</div>
 <div class="hint">App version: ${APPV}<br>Screen ${screen.width}x${screen.height}, view ${innerWidth}x${innerHeight}, bottom gap ${getComputedStyle(document.documentElement).getPropertyValue('--bgap')||0}</div></div>`}
-  $('tools').innerHTML=(WL?wlBar('tlt'):`<div class="segs three" id="tlt">${seg}</div>`)+b+(tl==='dat'?binHtml():'');fit()}
+  $('tools').innerHTML=(WL?wlBar('tlt'):`<div class="segs ${window.BMP_VIEW?'three':'four'}" id="tlt">${seg}</div>`)+b+(tl==='dat'?binHtml():'');fit()}
 $('tools').addEventListener('click',ev=>{const t=ev.target,s=t.closest('[data-tl]');if(s){tl=s.dataset.tl;toolsView();return}
   if(t.dataset.del!==undefined){REM.splice(+t.dataset.del,1);saveCfg();toolsView();render();return}
   const id=t.id;
@@ -2508,7 +2532,7 @@ home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v
 money:'<path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.1"/>',
 rep:'<path d="M5 20V11M11 20V4M17 20v-6"/><path d="M3 20h18"/>',
 tools:'<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/>'};
-Object.assign(P,{custom:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',both:'<path d="M7 4v14"/><path d="m3.5 14.5 3.5 3.5 3.5-3.5"/><path d="M17 20V6"/><path d="m13.5 9.5 3.5-3.5 3.5 3.5"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',single:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',multi:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',dmg:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',chep:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>'});
+Object.assign(P,{bud:'<circle cx="12" cy="12" r="9"/><path d="M12 12V3"/><path d="m12 12 6.4 6.4"/>',custom:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',both:'<path d="M7 4v14"/><path d="m3.5 14.5 3.5 3.5 3.5-3.5"/><path d="M17 20V6"/><path d="m13.5 9.5 3.5-3.5 3.5 3.5"/>',view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',single:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',multi:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',dmg:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',chep:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>'});
 const MAP=[['.tab[data-t]','t',{home:'home',form:'add',earn:'cashflow',wallet:'money',rep:'rep',tools:'tools'}],
 ['.seg[data-m]','m',{}],['.seg[data-cf]','cf',{pro:'ato'}],['.seg[data-cv]','cv',{}],['.seg[data-k]','k',{loans:'loan'}],['.seg[data-cbk]','cbk',{inc:'inc',exp:'exp',both:'both'}],
 ['.seg[data-r]','r',{quarter:'qtr'}],['.seg[data-wl]','wl',{mgr:'mgr',bills:'bills',sal:'wages',debt:'debt'}],['.seg[data-lpd]','lpd',{month:'month',fy:'year',all:'qtr'}],['.seg[data-lk]','lk',{dir:'loan',car:'debt'}],['.seg[data-tl]','tl',{dat:'bak'}],['.seg[data-bt]','bt',{b:'bills',c:'course',d:'doc'}],['.seg[data-mg="sub"]','v',{dm:'dmg',ch:'chep'}],['.seg[data-mg="mode"]','v',{view:'view',new:'add'}],['.seg[data-dm="mode"]','v',{new:'add'}],['.seg[data-dm="single"]','v',{'1':'single','0':'multi'}],['.seg[data-tm]','tm',{w:'week',m:'month'}]];
@@ -3069,7 +3093,7 @@ function homeRender(){const el=$('home');if(!el||window.BMP_VIEW)return;
   el.style.gridTemplateColumns=cards.length?(cards.length===1?'minmax(0,1fr)':Array(cards.length).fill('minmax(0,1fr)').join(' 2px ')):'';
   el.innerHTML=cards.join('<div class="hdiv hv"></div>')
    +(cards.length?'<div class="hdiv"></div>':'<div class="hgap"></div>')+last+(last?'<div class="hdiv"></div>':'')
-   +wkHtml()+'<div class="hdiv"></div>'
+   +wkHtml()+'<div class="hdiv"></div>'+budHomeWrap()
    +`<div class="card tl hn qac"><div class="pfh">Quick actions</div><div class="qa"><button type="button" data-qa="fuel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6.5 8h5"/><path d="M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Fuel</span></button><button type="button" data-qa="sal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg><span>Employee Salary</span></button><button type="button" data-qa="sup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg><span>Employee Super</span></button></div><div class="qa q2"><button type="button" data-qn="acc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5.5" width="20" height="3.5" rx=".6"/><rect x="3.5" y="9" width="3.5" height="6.5"/><rect x="10.25" y="9" width="3.5" height="6.5"/><rect x="17" y="9" width="3.5" height="6.5"/><rect x="2" y="15.5" width="20" height="3.5" rx=".6"/></svg><span>CHEP Accounts</span></button><button type="button" data-qn="cash"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg><span>Cash</span></button><button type="button" data-qn="bills"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9.5 15h6"/></svg><span>Bills</span></button></div>${QAM?`<div class="qam">${esc(QAM)}</div>`:''}</div><img class="qtruck" src="img/truck2.gif" alt="">`;
   try{paintInbox()}catch(e){}homeBadge()}
 (function(){const r=render;render=function(){const x=r.apply(this,arguments);try{homeRender()}catch(e){}return x};window.render=render;
@@ -3077,6 +3101,41 @@ function homeRender(){const el=$('home');if(!el||window.BMP_VIEW)return;
   const li=loadInbox;loadInbox=async function(){const x=await li.apply(this,arguments);try{homeRender()}catch(e){}return x};
   document.querySelector('.tab[data-t=home]').addEventListener('click',()=>homeRender());
   setInterval(()=>{try{homeRender()}catch(e){}},60000)})();
+
+/* ===== BUDGETS: monthly limit per expense category (Tools > Budgets, bars on Home, alert at 80% and when over) ===== */
+if(!CFG.bud||typeof CFG.bud!=='object'||Array.isArray(CFG.bud))CFG.bud={};
+const budCats=()=>{const o=[...document.querySelectorAll('#cat option')].map(x=>x.value||x.textContent).filter(Boolean);return o.filter((v,i)=>o.indexOf(v)===i)};
+const budYm=()=>todayK().slice(0,7);
+function budSpent(ym){const s={};entries.forEach(e=>{if(!e.x||e.ln||String(e.d||'').slice(0,7)!==ym)return;const c=e.cat||'Other';s[c]=(s[c]||0)+(+e.x||0)});return s}
+function budRows(ym){const S=budSpent(ym);return Object.keys(CFG.bud).filter(c=>+CFG.bud[c]>0).map(c=>{const lim=+CFG.bud[c],sp=S[c]||0;return{c,lim,sp,p:sp/lim}})}
+const budTone=p=>p>=1?'over':p>=.8?'near':'ok';
+const budBar=r=>`<div class="bdr ${budTone(r.p)}"><div class="bdt"><span>${esc(r.c)}</span><b>${kN(r.sp)} <small>/ ${kN(r.lim)}</small></b></div><div class="bdb"><i style="width:${Math.min(100,Math.round(r.p*100))}%"></i></div></div>`;
+function budHomeWrap(){const R=budRows(budYm()).sort((a,b)=>b.p-a.p);if(!R.length)return '';const ym=budYm(),over=R.filter(r=>r.p>=1).length,near=R.filter(r=>r.p>=.8&&r.p<1).length;
+  return `<div class="card tl hn bdc"><div class="pfh">Budgets · ${MN[+ym.slice(5)-1]}${over?` · <span class="cr">${over} over</span>`:''}${near?` · <span class="bdn">${near} near</span>`:''}</div><div class="bdl">${R.map(budBar).join('')}</div></div><div class="hdiv"></div>`}
+function budToolsHtml(){const ym=budYm(),S=budSpent(ym),set=Object.keys(CFG.bud).filter(c=>+CFG.bud[c]>0),cats=budCats().filter(c=>!set.includes(c));
+  return `<div class="card tl bdtl"><div class="pfh">Monthly budgets · ${MN[+ym.slice(5)-1]} so far</div>
+<div class="bde">${set.length?set.map(c=>`<div class="bdrow"><span>${esc(c)}<small>${kN(S[c]||0)} spent</small></span><input type="number" inputmode="decimal" step="10" min="0" data-bud="${esc(c)}" value="${+CFG.bud[c]}" aria-label="Monthly budget for ${esc(c)}"><b data-budx="${esc(c)}">✕</b></div>`).join(''):'<div class="hint">No budgets yet. Pick a category below and set a monthly amount.</div>'}</div>
+<div class="bdadd"><select id="bd_c">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><input id="bd_a" type="number" inputmode="decimal" step="10" min="0" placeholder="A$ / month"><button type="button" class="mini" id="bd_add">Add</button></div>
+<div class="hint">Expenses count as paid (including GST), from the 1st of each month. Bars show on Home: amber from 80%, red when over. ${NT?'You also get a notification when a category reaches 80% and when it goes over.':'Turn on notifications under Backup to also get an alert at 80%.'}</div></div>`}
+/* alerts: one per category per level per month; the notification text holds no amounts */
+const BUDK='budAl';
+function budMark(silent,only){const ym=budYm(),M=jget(BUDK,{}),now=Date.now();let fresh=false;
+  Object.keys(M).forEach(k=>{if(k.slice(3,9)!==ym.replace('-',''))delete M[k]});
+  budRows(ym).forEach(r=>{if(only&&r.c!==only)return;const k8='bud'+ym.replace('-','')+'-80-'+r.c.slice(0,50),k1='bud'+ym.replace('-','')+'-100-'+r.c.slice(0,50);
+    if(r.p>=1&&!M[k1]){M[k1]=silent?{at:0}:{at:now+6e4,b:r.c+' is over this month\'s budget'};if(!M[k8])M[k8]={at:0};fresh=fresh||!silent}
+    else if(r.p>=.8&&!M[k8]){M[k8]=silent?{at:0}:{at:now+6e4,b:r.c+' has used 80% of this month\'s budget'};fresh=fresh||!silent}});
+  jset(BUDK,M);return fresh}
+function budReset(c){const M=jget(BUDK,{});Object.keys(M).forEach(k=>{if(k.replace(/^bud\d{6}-\d+-/,'')===c.slice(0,50))delete M[k]});jset(BUDK,M);budMark(true,c)}
+function budCheck(){if(window.BMP_VIEW)return;try{if(localStorage.getItem(BUDK)===null){budMark(true);return}if(budMark(false)&&typeof ntSync==='function')ntSync(true)}catch(e){}}
+if(typeof ntItems==='function'){const n0=ntItems;ntItems=function(){const o=n0();try{const M=jget(BUDK,{}),now=Date.now();
+  Object.keys(M).forEach(id=>{const v=M[id];if(v&&v.at&&v.b&&now<v.at+3e5)o.push({id:id.slice(0,80),at:v.at,title:'BMP Hub',body:v.b,tag:id.slice(0,60)})})}catch(e){}
+  return o.sort((a,b)=>a.at-b.at).slice(0,60)}}
+$('tools').addEventListener('click',ev=>{const t=ev.target;
+  if(t.id==='bd_add'){const c=$('bd_c').value,a=+$('bd_a').value;if(!c||!(a>0)){$('bd_a').focus();return}CFG.bud[c]=Math.round(a*100)/100;saveCfg();budReset(c);toolsView();render();return}
+  if(t.dataset&&t.dataset.budx!==undefined){delete CFG.bud[t.dataset.budx];saveCfg();budReset(t.dataset.budx);toolsView();render()}});
+$('tools').addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||t.dataset.bud===undefined)return;const c=t.dataset.bud,a=+t.value;
+  if(a>0)CFG.bud[c]=Math.round(a*100)/100;else delete CFG.bud[c];saveCfg();budReset(c);if(!(a>0))toolsView();render()});
+(function(){const r=render;render=function(){const x=r.apply(this,arguments);budCheck();return x};window.render=render})();
 render();
 </script>
 </body>
