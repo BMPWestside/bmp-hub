@@ -3091,7 +3091,7 @@ document.addEventListener('click',ev=>{const w=ev.target.closest&&ev.target.clos
 $('earn').addEventListener('click',ev=>{const t=ev.target.closest('[data-tm]');if(t&&cf==='trend'){tm=t.dataset.tm;render()}});
 let FABP={t:'home',w:null};
 function fabVis(){const f=$('fab');if(!f)return;const o=$('form').classList.contains('on');f.style.display='flex';f.classList.toggle('x',o);f.setAttribute('aria-label',o?'Close':'Add entry')}
-function fabPos(){const f=$('fab'),n=document.querySelector('.card.tabs'),w=document.querySelector('.wrap');if(!f||!n)return;let b=24;if(matchMedia('(min-width:900px) and (min-height:520px)').matches)b=24;else if(matchMedia('(max-width:899px)').matches&&w){b=Math.round((parseFloat(getComputedStyle(w).bottom)||0)+n.offsetHeight-36);const te=n.querySelector('[data-t=earn]'),tw=n.querySelector('[data-t=wallet]');if(te&&tw){const L=Math.round((te.getBoundingClientRect().right+tw.getBoundingClientRect().left)/2-31)+'px';if(f.style.left!==L)f.style.setProperty('left',L,'important')}}else{const r=n.getBoundingClientRect();b=Math.max(24,Math.round(innerHeight-r.top+16))}const v=b+'px';if(f.style.bottom!==v)f.style.bottom=v}
+function fabPos(){const f=$('fab'),n=document.querySelector('.card.tabs'),w=document.querySelector('.wrap');if(!f||!n)return;let b=24;if(matchMedia('(min-width:900px) and (min-height:520px)').matches)b=24;else if(matchMedia('(max-width:899px)').matches&&w){b=Math.round((parseFloat(getComputedStyle(w).bottom)||0)+n.offsetHeight-36);const pg=document.getElementById('pvgap');if(pg){const r=pg.getBoundingClientRect();const L=Math.round(r.left+r.width/2-31)+'px';if(f.style.left!==L)f.style.setProperty('left',L,'important')}}else{const r=n.getBoundingClientRect();b=Math.max(24,Math.round(innerHeight-r.top+16))}const v=b+'px';if(f.style.bottom!==v)f.style.bottom=v}
 $('fab').onclick=()=>{if($('form').classList.contains('on')){if(FABP.w)goWallet(FABP.w);else showTab(FABP.t||'home');return}
   const t=document.querySelector('.tab.on');FABP={t:t?t.dataset.t:'home',w:t&&t.dataset.t==='wallet'?WL:null};if(FABP.t==='form')FABP.t='home';showTab('form')};
 ['resize','orientationchange'].forEach(e=>addEventListener(e,fabPos));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fabPos,60));document.addEventListener('click',()=>setTimeout(fabPos,80),true);[400,1500,4000].forEach(t=>setTimeout(()=>{fabPos();fabVis()},t));
@@ -3209,16 +3209,12 @@ render();
 </script>
 <style id="pvplus">
 @media (max-width:899px){
- html body .card.tabs:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:3fr 3fr 76px 2fr 2fr 2fr!important;column-gap:2px!important}
- html body .card.tabs .tab[data-t="home"]{grid-column:1!important}
- html body .card.tabs .tab[data-t="earn"]{grid-column:2!important}
- html body .card.tabs .tab[data-t="wallet"]{grid-column:4!important}
- html body .card.tabs .tab[data-t="rep"]{grid-column:5!important}
- html body .card.tabs .tab[data-t="tools"]{grid-column:6!important}
- html body .card.tabs .tab:not(#_):not(#__):not(#___):not(#____),html body .card.tabs.ib>.tab:not(#_):not(#__):not(#___):not(#____),html body .card.tabs.ib>.tab.on:not(#_):not(#__):not(#___):not(#____){min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;justify-self:stretch!important;margin:0!important}
+ html body #pvgap{display:block!important;flex:0 0 76px!important;min-width:76px!important}
  html body #fab:not(#_){right:auto!important;width:62px!important;height:62px!important;box-shadow:0 0 0 5px rgba(4,12,28,.94),0 10px 26px rgba(0,25,80,.55),0 0 18px rgba(40,120,255,.35)!important}
  html body .wrap:not(#_){padding-bottom:calc(var(--navh,74px) + 22px)!important}
 }
+@media (min-width:900px) and (min-height:520px){html body #pvgap{display:none!important}}
 </style>
+<script>(function(){const n=document.querySelector('.card.tabs');if(!n)return;const g=document.createElement('span');g.id='pvgap';g.setAttribute('aria-hidden','true');const w=n.querySelector('[data-t=wallet]');n.insertBefore(g,w);const o={home:[1,3],earn:[2,3],wallet:[4,2],rep:[5,2],tools:[6,2],form:[7,0]};n.querySelectorAll('.tab').forEach(t=>{const v=o[t.dataset.t];if(!v)return;t.style.setProperty('order',v[0],'important');if(matchMedia('(max-width:899px)').matches)t.style.setProperty('flex',v[1]+' 1 0','important')});g.style.setProperty('order','3','important');setTimeout(()=>{try{fabPos()}catch(e){}},50);setTimeout(()=>{try{fabPos()}catch(e){}},1200)})();</script>
 </body>
 </html>
