@@ -1632,7 +1632,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='12 Dec 2026, 18:20 (+ New is now the first entry in the expense category list)';
+const APPV='13 Dec 2026, 05:55 (+ button sits clear of the tab bar and no longer jumps)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -3091,11 +3091,10 @@ document.addEventListener('click',ev=>{const w=ev.target.closest&&ev.target.clos
 $('earn').addEventListener('click',ev=>{const t=ev.target.closest('[data-tm]');if(t&&cf==='trend'){tm=t.dataset.tm;render()}});
 let FABP={t:'home',w:null};
 function fabVis(){const f=$('fab');if(!f)return;const o=$('form').classList.contains('on');f.style.display='flex';f.classList.toggle('x',o);f.setAttribute('aria-label',o?'Close':'Add entry')}
-function fabPos(){const f=$('fab'),n=document.querySelector('.card.tabs');if(!f||!n)return;const r=n.getBoundingClientRect();
-  f.style.bottom=(r.width<innerWidth*0.7?24:Math.max(24,innerHeight-r.top+14))+'px'}
+function fabPos(){const f=$('fab'),n=document.querySelector('.card.tabs'),w=document.querySelector('.wrap');if(!f||!n)return;let b=24;if(matchMedia('(min-width:900px) and (min-height:520px)').matches)b=24;else if(matchMedia('(max-width:899px)').matches&&w){b=Math.round((parseFloat(getComputedStyle(w).bottom)||0)+n.offsetHeight+16)}else{const r=n.getBoundingClientRect();b=Math.max(24,Math.round(innerHeight-r.top+16))}const v=b+'px';if(f.style.bottom!==v)f.style.bottom=v}
 $('fab').onclick=()=>{if($('form').classList.contains('on')){if(FABP.w)goWallet(FABP.w);else showTab(FABP.t||'home');return}
   const t=document.querySelector('.tab.on');FABP={t:t?t.dataset.t:'home',w:t&&t.dataset.t==='wallet'?WL:null};if(FABP.t==='form')FABP.t='home';showTab('form')};
-['resize','orientationchange'].forEach(e=>addEventListener(e,fabPos));[400,1500,4000].forEach(t=>setTimeout(()=>{fabPos();fabVis()},t));
+['resize','orientationchange'].forEach(e=>addEventListener(e,fabPos));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fabPos,60));[400,1500,4000].forEach(t=>setTimeout(()=>{fabPos();fabVis()},t));
 (function(){const r=render;render=function(){r();fabPos();fabVis()};window.render=render})();
 /* ===== HOME page: notifications, invoices from email, payment advice ===== */
 const BN=banners;banners=function(){return''};
