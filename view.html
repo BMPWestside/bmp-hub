@@ -1086,6 +1086,21 @@ html body #home .qa button .ico{width:19px!important;height:19px!important}
 html body #home .qa button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem("lk")||"null").pin)document.documentElement.classList.add("locked")}catch(e){}</script>
+<style>
+#expf label.catl{position:relative}
+#catadd{position:absolute;right:0;top:-3px;font:inherit;font-size:12px!important;font-weight:700;color:#fff;background:rgba(30,144,255,.18);border:0;box-shadow:inset 0 0 0 1px #1e90ff;border-radius:999px;padding:3px 11px;cursor:pointer;line-height:1.35;text-transform:none;letter-spacing:0}
+html.view #catadd{display:none!important}
+.catnw{display:flex;gap:6px;align-items:stretch;min-width:0}
+.catnw[hidden]{display:none!important}
+.catnw input{flex:1 1 auto;min-width:0;width:auto!important}
+.catnw button{flex:0 0 auto;font:inherit;font-size:13px;font-weight:700;color:#fff;border:0;border-radius:12px;padding:0 14px;cursor:pointer;background:linear-gradient(180deg,#4f9fff,#2467d6);box-shadow:inset 0 0 0 1.5px rgba(245,214,166,.85)}
+.catnw button#catno{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);padding:0 12px}
+.catrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:4px}
+.catrow input{width:100%;box-sizing:border-box;min-width:0}
+.catchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:84px;overflow-y:auto}
+.catchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#fff;background:rgba(30,144,255,.14);box-shadow:inset 0 0 0 1px rgba(30,144,255,.7);border-radius:999px;padding:3px 4px 3px 10px}
+.catchip b{cursor:pointer;font-size:11px;line-height:1;padding:4px 6px;border-radius:999px;color:#ffb3c0}
+</style>
 </head>
 <body>
 <div id="opn" aria-hidden="true"><div class="stage"><svg class="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" pathLength="100"/></svg><div class="lw"><img class="logo" alt="" src=""><span class="shine"></span></div></div>
@@ -1126,7 +1141,7 @@ html body #home .qa button span{white-space:nowrap;overflow:hidden;text-overflow
       </div>
       <div class="fg" id="expf" style="display:none">
         <label>Expense amount<div class="cur"><span>A$</span><input id="ex" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></label>
-        <label>Expense category<select id="cat"><option>Fuel</option><option>Tolls</option><option>Parking</option><option>Tyres</option><option>Maintenance &amp; repairs</option><option>Truck Wash</option><option>Registration &amp; CTP</option><option>Truck &amp; public liability insurance</option><option>Insurance</option><option>Worker’s Insurance</option><option>Employee Wages</option><option>Employee Super</option><option>Truck Repayment</option><option>Car Repayment</option><option>Salary</option><option>Superannuation</option><option>Superannuation - extra</option><option>Accounting fees</option><option>ASIC fees</option><option>Bank fees</option><option>Phone &amp; software</option><option>Wyndham Asia membership</option><option>PPE &amp; uniform</option><option>PAYG withholding (ATO)</option><option>BAS / GST payment (ATO)</option><option>Company tax (ATO)</option><option>Other</option></select></label>
+        <label class="catl">Expense category<select id="cat"><option>Fuel</option><option>Tolls</option><option>Parking</option><option>Tyres</option><option>Maintenance &amp; repairs</option><option>Truck Wash</option><option>Registration &amp; CTP</option><option>Truck &amp; public liability insurance</option><option>Insurance</option><option>Worker’s Insurance</option><option>Employee Wages</option><option>Employee Super</option><option>Truck Repayment</option><option>Car Repayment</option><option>Salary</option><option>Superannuation</option><option>Superannuation - extra</option><option>Accounting fees</option><option>ASIC fees</option><option>Bank fees</option><option>Phone &amp; software</option><option>Wyndham Asia membership</option><option>PPE &amp; uniform</option><option>PAYG withholding (ATO)</option><option>BAS / GST payment (ATO)</option><option>Company tax (ATO)</option><option>Other</option></select><button type="button" id="catadd" aria-label="Add a new expense category">+ New</button><span id="catnw" class="catnw" hidden><input id="catni" type="text" maxlength="40" placeholder="New category name" autocomplete="off" enterkeyhint="done"><button type="button" id="catok">Add</button><button type="button" id="catno" aria-label="Cancel">✕</button></span></label>
         <label id="whl" style="display:none">Tax withheld (PAYG) from her pay<div class="cur"><span>A$</span><input id="wh" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></label>
         <label>Note (optional)<input id="note" type="text" maxlength="60" placeholder="e.g. BP Rocklea"></label>
       </div>
@@ -1619,7 +1634,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='12 Dec 2026, 07:45 (Health check fixes: safer settings sync, client data out of the code, no row limits, faster start)';
+const APPV='12 Dec 2026, 18:00 (Add your own expense categories)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -1685,7 +1700,7 @@ function toolsView(){
 <label>Weekly take-home pay (A$)<input id="c_net" type="number" inputmode="decimal" step="0.01" value="${CFG.net}"></label>
 <label>Weekly super (A$)<input id="c_sup" type="number" inputmode="decimal" step="0.01" value="${CFG.sup}"></label>
 <div class="hint">Use gross pay (before tax). The difference between gross and take-home is PAYG withholding. It stays in your business account until you pay the ATO with your BAS, and the Cash tab shows it as held for the ATO. Reminder: every Tuesday after 6:00 PM until logged.</div>
-<button type="button" class="mini" id="b_payics">Add weekly pay alert to iPhone Calendar</button></div>`;
+<button type="button" class="mini" id="b_payics">Add weekly pay alert to iPhone Calendar</button>${window.BMP_VIEW?'':catSetHtml()}</div>`;
   else if(tl==='rem')b=`<div class="card tl"><label>Odometer now (km)<input id="c_odo" type="number" inputmode="numeric" value="${esc(ODO)}"></label>
 <div class="rems">${REM.map((r,i)=>`<div class="rr"><input data-ri="${i}" data-f="n" value="${esc(r.n)}" placeholder="Name"><input type="date" data-ri="${i}" data-f="d" value="${esc(r.d)}"><input type="number" inputmode="numeric" data-ri="${i}" data-f="km" value="${esc(r.km)}" placeholder="at km"><b data-del="${i}">✕</b></div>`).join('')}</div>
 <div class="hint">Add a date, a service km, or both. Items due within 30 days (or 1,000 km) show on the Cashflow tab.</div>
@@ -2298,7 +2313,7 @@ function xMerge(L,R,lN){
   const NB=lN?L.bk:R.bk,OB=lN?R.bk:L.bk,bkDef=b=>!b||(!Object.keys(b).some(k=>k!=='adj'&&!xIsE(b[k]))&&!(+b.adj));
   const NS=lN?sl:sr,OS=lN?sr:sl;
   return{mf:lN?Object.assign({},R.mf||{},L.mf||{}):Object.assign({},L.mf||{},R.mf||{}),bk:bkDef(NB)?(OB||NB||{adj:0}):NB,rc,
-    st:Object.assign({},OS,NS,{tax:[...tm.values()],bas:Object.assign({},OS.bas||{},NS.bas||{}),chep:(Array.isArray(NS.chep)&&NS.chep.length)?NS.chep:((Array.isArray(OS.chep)&&OS.chep.length)?OS.chep:(NS.chep!=null?NS.chep:(OS.chep!=null?OS.chep:null))),rcx:dead})}}
+    st:Object.assign({},OS,NS,{tax:[...tm.values()],bas:Object.assign({},OS.bas||{},NS.bas||{}),cats:catMerge(sl.cats,sr.cats),chep:(Array.isArray(NS.chep)&&NS.chep.length)?NS.chep:((Array.isArray(OS.chep)&&OS.chep.length)?OS.chep:(NS.chep!=null?NS.chep:(OS.chep!=null?OS.chep:null))),rcx:dead})}}
 let xAgain=false;const nbk=r=>r&&(String(r.n||'').trim()||+r.amt||r.ask);
 async function xGet(){try{const g=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:SID,range:XTAB+'!A1:A1'});const v=(g.payload.values||[])[0];return v&&v[0]?JSON.parse(v[0]):null}catch(e){if(e&&!e.code&&/Unable to parse range/i.test(String(e.message||'')))return null;throw e}}
 async function pullX(){if(!okTok())return;if(xBusy){xAgain=true;return}xBusy=true;
@@ -2308,7 +2323,7 @@ async function pullX(){if(!okTok())return;if(xBusy){xAgain=true;return}xBusy=tru
     const L={mf:MF,bk:BK,rc:RC,st:ST},R={mf:r.mf||{},bk:r.bk||{adj:0},rc:Array.isArray(r.rc)?r.rc.filter(nbk):[],st:Object.assign({tax:[],bas:{},chep:null},r.st||{})};
     let M;if(fresh)M=R;else{try{jset('xbak',{at:Date.now(),t:XT,mf:MF,bk:BK,rc:RC,st:ST})}catch(e){}M=xMerge(L,R,XT>=rt)}
     const Mp=Object.assign({},M,{rc:(M.rc||[]).filter(nbk)}),chL=cj(M)!==cj(L),chR=cj(Mp)!==cj(R);
-    if(chL){MF=M.mf;BK=Object.assign({adj:0},M.bk);RC=M.rc;ST=Object.assign({tax:[],bas:{},chep:null},M.st);if(ST.chep&&typeof CHEP!=='undefined')CHEP=ST.chep}
+    if(chL){MF=M.mf;BK=Object.assign({adj:0},M.bk);RC=M.rc;ST=Object.assign({tax:[],bas:{},chep:null},M.st);if(ST.chep&&typeof CHEP!=='undefined')CHEP=ST.chep;catApply()}
     XT=chR?Math.max(XT,rt)+1:Math.max(XT,rt);saveX(true);jset('xt',XT);
     if(chR)await xPut({t:XT,mf:MF,bk:BK,rc:RC.filter(nbk),st:ST});
     if(chL){render();const fa=document.activeElement;if($('tools').classList.contains('on')&&!(fa&&$('tools').contains(fa)&&/^(INPUT|SELECT|TEXTAREA)$/.test(fa.tagName)))toolsView()}
@@ -3159,6 +3174,37 @@ $('tools').addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||t.dat
 (function(){const r=render;render=function(){const x=r.apply(this,arguments);try{budHm();budPills();fit()}catch(e){}budCheck();return x};window.render=render})();
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{budHm();fit()}));
 try{new MutationObserver(()=>{const was=document.body.classList.contains('hm');budHm();if(was!==document.body.classList.contains('hm'))fit()}).observe($('home'),{attributes:true,attributeFilter:['class']})}catch(e){}
+/* ===== Your own expense categories: add in the expense form (+ New) or Tools > Setup; kept in BMPData st.cats so they sync to your other devices ===== */
+const CAT0=[...$('cat').options].map(o=>o.value);
+function catMerge(a,b){const m=new Map();[...(Array.isArray(b)?b:[]),...(Array.isArray(a)?a:[])].forEach(c=>{if(!c||!c.n)return;const k=String(c.n).trim().toLowerCase(),o=m.get(k);if(!o||(+c.at||0)>=(+o.at||0))m.set(k,c)});
+  return[...m.values()].sort((x,y)=>String(x.n).localeCompare(String(y.n)))}
+function catLive(){return(Array.isArray(ST.cats)?ST.cats:[]).filter(c=>c&&c.n&&!c.x).map(c=>String(c.n))}
+function catApply(){try{const s=$('cat'),cur=s.value,live=catLive(),lc=live.map(n=>n.toLowerCase());
+  [...s.querySelectorAll('option[data-cu]')].forEach(o=>{if(!lc.includes(o.value.toLowerCase())&&o.value!==cur)o.remove()});
+  const have=new Set([...s.options].map(o=>o.value.toLowerCase())),oth=[...s.options].find(o=>o.value==='Other'&&!o.dataset.cu)||null;
+  live.forEach(n=>{if(have.has(n.toLowerCase()))return;const o=document.createElement('option');o.textContent=n;o.dataset.cu='1';s.insertBefore(o,oth);have.add(n.toLowerCase())});
+  if(cur)s.value=cur}catch(e){}}
+function catAdd(n){n=String(n||'').replace(/\s+/g,' ').trim().slice(0,40);if(!n)return null;const k=n.toLowerCase();
+  const b=CAT0.find(c=>c.toLowerCase()===k);if(b)return b;
+  const L=ST.cats=Array.isArray(ST.cats)?ST.cats:[],i=L.findIndex(c=>c&&String(c.n).toLowerCase()===k);
+  if(i>=0&&!L[i].x)return String(L[i].n);
+  const o=[...$('cat').options].find(x=>x.value.toLowerCase()===k);if(o){n=o.value;o.dataset.cu='1'}
+  if(i>=0)L[i]={n,at:Date.now()};else L.push({n,at:Date.now()});
+  L.sort((x,y)=>String(x.n).localeCompare(String(y.n)));saveX();catApply();return n}
+function catDel(n){const L=Array.isArray(ST.cats)?ST.cats:[],i=L.findIndex(c=>c&&String(c.n)===n);if(i<0)return;L[i]={n:String(L[i].n),at:Date.now(),x:1};saveX();catApply()}
+function catSetHtml(){const L=catLive();return`<div class="pfh">Expense categories</div><div class="catrow"><input id="catsn" type="text" maxlength="40" placeholder="New category name" autocomplete="off" enterkeyhint="done"><button type="button" class="mini" id="b_catadd">Add</button></div>${L.length?`<div class="catchips">${L.map(n=>`<span class="catchip">${esc(n)}<b data-catx="${esc(n)}" role="button" aria-label="Remove ${esc(n)}">✕</b></span>`).join('')}</div>`:''}<div class="hint" id="catsh">${L.length?'Removing a category only takes it off the list. Past expenses keep it and it still shows in reports.':'Categories you add show in the expense form just above Other, and on your other devices after they sync.'}</div>`}
+function catEdit(on){$('catnw').hidden=!on;$('cat').style.display=on?'none':'';$('catadd').style.display=on?'none':'';if(on){$('catni').value='';setTimeout(()=>{try{$('catni').focus()}catch(e){}},30)}}
+function catOk(){const n=catAdd($('catni').value);if(!n){$('catni').focus();return}catEdit(false);$('cat').value=n;$('cat').dispatchEvent(new Event('change'))}
+$('catadd').addEventListener('click',ev=>{ev.preventDefault();catEdit(true)});
+$('catno').addEventListener('click',ev=>{ev.preventDefault();catEdit(false)});
+$('catok').addEventListener('click',ev=>{ev.preventDefault();catOk()});
+$('catni').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();catOk()}else if(ev.key==='Escape'){ev.preventDefault();catEdit(false)}});
+{const clf0=clearForm;clearForm=function(){const r=clf0.apply(this,arguments);try{catEdit(false);catApply()}catch(e){}return r}}
+$('tools').addEventListener('click',ev=>{const t=ev.target;
+  if(t.id==='b_catadd'){const f=$('catsn'),n=catAdd(f.value);if(!n){f.focus();return}if(!catLive().includes(n)){f.value='';f.placeholder=n+' is already in the list';return}toolsView();return}
+  if(t.dataset&&t.dataset.catx!==undefined){const n=t.dataset.catx;if(!confirm('Take "'+n+'" off the category list? Past expenses keep it.'))return;catDel(n);toolsView()}});
+$('tools').addEventListener('keydown',ev=>{if(ev.target.id==='catsn'&&ev.key==='Enter'){ev.preventDefault();const b=$('b_catadd');if(b)b.click()}});
+catApply();
 render();
 </script>
 </body>
