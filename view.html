@@ -656,7 +656,7 @@ select.dbxs{width:100%;padding:11px;margin:6px 0 8px;border-radius:10px;font-siz
 .card.tabs.ib .ico{width:18px;height:18px}
 .ib .bdg{top:-4px;right:4px}
 .card.tabs.ib .bdg{top:-5px;right:6px}
-@media(max-width:899px){#blt.ib .bdg{right:auto;left:calc(50% + 5px);top:-3px}}
+@media(max-width:899px){#blt.ib .bdg,.ib>.seg[data-wl] .bdg{right:auto;left:calc(50% + 5px);top:-3px}}
 @media(max-width:380px){.card.tabs.ib>.tab,.card.tabs.ib>.tab.on{font-size:11px!important;gap:3px}.card.tabs.ib .ico{width:15px;height:15px}}
 @media(max-width:380px){.ib>.seg{font-size:9.5px!important;letter-spacing:-.2px}}
 
@@ -1633,7 +1633,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='15 Dec 2026, 14:00 (Bills, Courses and Documents tabs show how many are waiting)';
+const APPV='15 Dec 2026, 14:45 (Wallet Bills tab shows the total of bills, courses and documents waiting)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -2196,7 +2196,7 @@ function forecast(){const now=todayK(),cur=info(now).ym,t0=new Date(now+'T00:00'
   REM.forEach(r=>{if(r.d&&r.d>=now&&r.d<=ek)ev.push({d:r.d,t:r.n,a:0})});
   ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let bal=est(),low=null;ev.forEach(x=>{bal+=x.a;x.b=bal;if(bal<0&&!low)low=x.d});return{ev,low,end:bal}}
 const wlBar=id=>{const L=[['mgr','Accounts'],['bills','Bills'],['sal','Salary'],['debt','Debts']].filter(x=>!(window.BMP_VIEW&&(x[0]==='bills'||x[0]==='sal')));
-  return `<div class="segs ${L.length===3?'three':'two'}" id="${id}">${L.map(([k,n])=>{const c=k==='bills'&&typeof blSoonCount==='function'?blSoonCount():0;return `<button type="button" class="seg${(WL||'mgr')===k?' on':''}" data-wl="${k}">${n}${c?`<span class="bdg">${c}</span>`:''}</button>`}).join('')}</div>`};
+  return `<div class="segs ${L.length===3?'three':'two'}" id="${id}">${L.map(([k,n])=>{const c=k==='bills'&&typeof blOpenCount==='function'?blOpenCount():0;return `<button type="button" class="seg${(WL||'mgr')===k?' on':''}" data-wl="${k}">${n}${c?`<span class="bdg">${c}</span>`:''}</button>`}).join('')}</div>`};
 const cftBar=()=>{if(cf==='bills'||cf==='sal')return wlBar('cft');const L=[['inc','Income'],['exp','Expenses'],['cash','Cash'],['pro','ATO'],['trend','Trend']].filter(x=>!(window.BMP_VIEW&&x[0]==='cash'));return `<div class="segs ${L.length===3?'three':L.length===4?'four':'five'}" id="cft">${L.map(([k,n])=>`<button type="button" class="seg${cf===k?' on':''}" data-cf="${k}">${n}</button>`).join('')}</div>`};
 function profitCardHtml(){
   const now=new Date(),cur=info(iso(now)),fy=fyOf(cur.ym);
@@ -2455,6 +2455,7 @@ const blCls=n=>n===null?'':n<0?'rd':n<=3?'or':'';
 const blDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):'';
 const blIcon=(p,dom)=>`<div class="bli"><span>${esc((p||'?').replace(/^Beakon\s+/i,'B').trim().charAt(0).toUpperCase())}</span>${dom?`<img alt="" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128" onerror="this.remove()" onload="if(this.naturalWidth<32)this.remove()">`:''}</div>`;
 const blSoonCount=()=>window.BMP_VIEW?0:BILLS.filter(x=>x.st==='open'&&(n=>n!==null&&n<=7)(blLeft(x.due))).length;
+const blOpenCount=()=>window.BMP_VIEW?0:BILLS.filter(x=>x.st==='open').length;
 function blBadge(){mBadge();if(cf==='bills'&&$('earn').classList.contains('on'))render()}
 function blRefresh(){if(cf==='bills'&&$('earn').classList.contains('on'))render()}
 function blLate(){
