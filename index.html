@@ -662,7 +662,8 @@ select.dbxs{width:100%;padding:11px;margin:6px 0 8px;border-radius:10px;font-siz
 /* ---- Accounts tab: Money / Records groups ---- */
 .wlg{display:grid;gap:8px;align-items:end;margin-bottom:0}
 .wgc{min-width:0;display:flex;flex-direction:column;gap:2px}
-.wgc+.wgc{border-left:1px solid rgba(255,255,255,.16);padding-left:8px}
+.wgc+.wgc{position:relative;padding-left:10px}
+.wgc+.wgc::before{content:"";position:absolute;left:-1px;top:6%;bottom:6%;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,#1e90ff 20%,#4db2ff 50%,#1e90ff 80%,transparent);box-shadow:0 0 8px rgba(30,144,255,.7)}
 .wgl{font-size:9.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.62);text-align:center;line-height:1.2}
 .wgs{margin:0!important;max-width:none!important;width:100%}
 .wlg .wgs.ib{justify-content:stretch!important}
