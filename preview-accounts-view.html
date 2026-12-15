@@ -2215,7 +2215,7 @@ function forecast(){const now=todayK(),cur=info(now).ym,t0=new Date(now+'T00:00'
   REM.forEach(r=>{if(r.d&&r.d>=now&&r.d<=ek)ev.push({d:r.d,t:r.n,a:0})});
   ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let bal=est(),low=null;ev.forEach(x=>{bal+=x.a;x.b=bal;if(bal<0&&!low)low=x.d});return{ev,low,end:bal}}
 const wlBar=id=>{const V=window.BMP_VIEW,cur=WL||'bills';
-  const M=[['bills','Bills'],['sal','Salary'],['debt','Debts']].filter(x=>!(V&&(x[0]==='bills'||x[0]==='sal'))),R=[['ch','CHEP'],['dm','Data manager']];
+  const M=[['bills','Dues'],['sal','Salary'],['debt','Debts']].filter(x=>!(V&&(x[0]==='bills'||x[0]==='sal'))),R=[['ch','CHEP'],['dm','Data manager']];
   const mb=M.map(([k,n])=>{const c=k==='bills'&&typeof blOpenCount==='function'?blOpenCount():0;return `<button type="button" class="seg${cur===k?' on':''}" data-wl="${k}">${n}${c?`<span class="bdg">${c}</span>`:''}</button>`}).join('');
   const rb=R.map(([k,n])=>`<button type="button" class="seg${cur==='mgr'&&mgSub===k?' on':''}" data-wl="mgr" data-ms="${k}">${n}</button>`).join('');
   return `<div class="wlg" id="${id}" style="grid-template-columns:${M.length}fr ${R.length+.6}fr"><div class="wgc"><div class="wgl">Money</div><div class="segs wgs">${mb}</div></div><div class="wgc"><div class="wgl">Records</div><div class="segs wgs">${rb}</div></div></div>`};
