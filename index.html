@@ -1678,7 +1678,7 @@ function proView(){
   const gst=CFG.gst?`<div class="card pf"><div class="pfh">GST · BAS ${ql} ${qy}</div><div class="pft"><span>GST collected on income</span><b>${kN(Q.Ig)}</b></div><div class="pft"><span>GST credits on expenses</span><b>${kN(Q.Xg)}</b></div><div class="pft"><span>${MN[+cur.ym.slice(5)-1]} invoice incl GST (expected)</span><b>${kN(M.I+M.Ig)}</b></div><div class="pft big"><span>${gnQ>=0?'GST to pay (estimate)':'GST refund (estimate)'}</span><b>${kN(Math.abs(gnQ))}</b></div></div>`:`<div class="card pf"><div class="pfh">GST</div><div class="pfn">GST is switched off. Turn it on in Tools &gt; Setup.</div></div>`;
   const keep=tx(M.P)+(CFG.gst?Math.max(0,gnM):0);
   const tax=`<div class="card pf"><div class="pfh">Tax set-aside · ${CFG.tax}% of profit</div><div class="pft"><span>${MN[+cur.ym.slice(5)-1]} company tax</span><b>${kN(tx(M.P))}</b></div><div class="pft"><span>FY${String(fy).slice(2)} company tax so far</span><b>${kN(tx(Y.P))}</b></div><div class="pft big"><span>Keep aside this month${CFG.gst?' (tax + GST)':''}</span><b>${kN(keep)}</b></div></div>`;
-  $('earn').innerHTML=sub+(window.BMP_VIEW?profitCardHtml():'')+gst+tax+`<div class="pfn">Amounts exclude GST and are before truck depreciation. Truck/car repayments and director loan money are not counted as expenses. Estimates only: confirm with your accountant.</div>`;
+  $('earn').innerHTML=sub+(window.BMP_VIEW?profitCardHtml():'')+gst+tax+`<div class="pfn">Amounts exclude GST and are before truck depreciation. Truck/car repayments, director loan money and Personal (paid for me) entries are not counted as expenses. Estimates only: confirm with your accountant.</div>`;
 }
 /* banners */
 function payDue(){const n=new Date();let t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),18,0);let g=0;while((t.getDay()!==2||t>n)&&g++<9)t.setDate(t.getDate()-1);const k=iso(t);if(k<PAY_START)return null;
@@ -3014,7 +3014,8 @@ document.addEventListener('click',ev=>{const t=ev.target,k=t.closest&&t.closest(
   if(t.id==='ackx'||t.id==='ackpop')$('ackpop').style.display='none'});
 let LP=null;
 /* Paid for me: Personal entries this financial year (not business expenses, no GST credit) */
-const pfmFy=()=>fyOf(info(todayK()).ym),pfmList=()=>{const fy=pfmFy();return entries.filter(e=>isPers(e)&&info(e.d,e.nm).y===fy)};
+function pfmFy(){return fyOf(info(todayK()).ym)}
+function pfmList(){const fy=pfmFy();return entries.filter(e=>isPers(e)&&info(e.d,e.nm).y===fy)}
 function pfmHtml(){const L=pfmList();if(!L.length)return '';const t=L.reduce((a,e)=>a+e.x,0);
   return `<div class="card top tgc one pfm"><div class="tg r1 ln lpb${LP==='me'?' lpon':''}" data-lp="me" role="button"><span>Paid for me · FY${String(pfmFy()).slice(2)}</span><div class="pfs">${L.length} personal buy${L.length>1?'s':''} · not in totals</div><span><b>${'A$'+Math.round(t).toLocaleString('en-AU')}</b></span></div></div>`}
 function lpHtml(){if(!LP)return '';
