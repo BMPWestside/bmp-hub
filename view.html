@@ -1017,6 +1017,11 @@ html body #ackpop h3{margin:0;text-align:center}
 html body #ackpop .cbrow{height:auto;min-height:48px;padding:8px 14px;text-align:left}
 
 html body #earn .lpb{cursor:pointer}
+.top.tgc.one.pfm::after{display:none!important}
+.top.tgc.one.pfm{display:block!important;margin-top:-2px}
+.pfm .tg.r1{grid-template-columns:auto 1fr auto!important}
+.pfm .pfs{font-size:10.5px;opacity:.7;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body .pfm .tg.r1>span:last-child b{color:#F5D6A6!important}
 html body #earn .lpb.lpon{outline:1.5px solid #1e90ff;outline-offset:2px;border-radius:12px}
 html body #earn .lpdiv{height:2px;border-radius:2px;margin:8px 0;background:linear-gradient(90deg,transparent,#1e90ff 20%,#4db2ff 50%,#1e90ff 80%,transparent);box-shadow:0 0 8px rgba(30,144,255,.7)}
 html body #earn .lpc{padding:10px 12px}
@@ -1150,7 +1155,7 @@ html body #home .qa button span{white-space:nowrap;overflow:hidden;text-overflow
       </div>
       <div class="fg" id="expf" style="display:none">
         <label>Expense amount<div class="cur"><span>A$</span><input id="ex" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></label>
-        <label class="catl">Expense category<select id="cat" aria-label="Expense category"><option value="__new">+ New</option><option>Fuel</option><option>Tolls</option><option>Parking</option><option>Tyres</option><option>Maintenance &amp; repairs</option><option>Truck Wash</option><option>Registration &amp; CTP</option><option>Truck &amp; public liability insurance</option><option>Insurance</option><option>Worker’s Insurance</option><option>Employee Wages</option><option>Employee Super</option><option>Truck Repayment</option><option>Car Repayment</option><option>Salary</option><option>Superannuation</option><option>Superannuation - extra</option><option>Accounting fees</option><option>ASIC fees</option><option>Bank fees</option><option>Phone &amp; software</option><option>Wyndham Asia membership</option><option>PPE &amp; uniform</option><option>PAYG withholding (ATO)</option><option>BAS / GST payment (ATO)</option><option>Company tax (ATO)</option><option>Other</option></select><span id="catnw" class="catnw" hidden><input id="catni" type="text" maxlength="40" placeholder="Name" aria-label="New category name" autocomplete="off" enterkeyhint="done"><button type="button" id="catok">Add</button><button type="button" id="catno" aria-label="Cancel">✕</button></span></label>
+        <label class="catl">Expense category<select id="cat" aria-label="Expense category"><option value="__new">+ New</option><option>Fuel</option><option>Tolls</option><option>Parking</option><option>Tyres</option><option>Maintenance &amp; repairs</option><option>Truck Wash</option><option>Registration &amp; CTP</option><option>Truck &amp; public liability insurance</option><option>Insurance</option><option>Worker’s Insurance</option><option>Employee Wages</option><option>Employee Super</option><option>Truck Repayment</option><option>Car Repayment</option><option>Salary</option><option>Superannuation</option><option>Superannuation - extra</option><option>Accounting fees</option><option>ASIC fees</option><option>Bank fees</option><option>Phone &amp; software</option><option>Wyndham Asia membership</option><option>PPE &amp; uniform</option><option>PAYG withholding (ATO)</option><option>BAS / GST payment (ATO)</option><option>Company tax (ATO)</option><option>Personal</option><option>Other</option></select><span id="catnw" class="catnw" hidden><input id="catni" type="text" maxlength="40" placeholder="Name" aria-label="New category name" autocomplete="off" enterkeyhint="done"><button type="button" id="catok">Add</button><button type="button" id="catno" aria-label="Cancel">✕</button></span></label>
         <label id="whl" style="display:none">Tax withheld (PAYG) from her pay<div class="cur"><span>A$</span><input id="wh" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div></label>
         <label>Note (optional)<input id="note" type="text" maxlength="60" placeholder="e.g. BP Rocklea"></label>
       </div>
@@ -1194,7 +1199,9 @@ function info(ds,nm){const d=new Date(ds+'T00:00');const m=new Date(d);m.setDate
   if(nm){ym=nmYm(m);w=1} /* 'Next month' is counted from the week's Thursday month, as before, so entries already flagged keep their month */
   y=fyOf(ym);return{ds,ym,y,w}}
 const sum=l=>{const de=l.reduce((a,e)=>a+(e.a!==undefined?e.a:(e.del||0)),0),pu=l.reduce((a,e)=>a+(e.pu||0),0);return[de,pu]};
-const sumX=l=>{let r=0,sa=0,p=0;l.forEach(e=>{if(e.x){const c=e.cat||'';if(/repayment|\(ATO\)/i.test(c))p+=e.x;else if(/^(salary|superannuation)/i.test(c))sa+=e.x;else r+=e.x}});return[r,sa,p]};
+/* Personal: things for you bought on the business card. Kept out of business expenses, profit and GST; shown as 'Paid for me' */
+const isPers=e=>!!e&&!!e.x&&/^personal\b/i.test(e.cat||'');
+const sumX=l=>{let r=0,sa=0,p=0;l.forEach(e=>{if(e.x&&!isPers(e)){const c=e.cat||'';if(/repayment|\(ATO\)/i.test(c))p+=e.x;else if(/^(salary|superannuation)/i.test(c))sa+=e.x;else r+=e.x}});return[r,sa,p]};
 let cf='inc';
 const IH=['Deliveries','Pickups'],XH=['Running','Payroll','Repayments'];
 const row=(n,l,k,F)=>{const v=(F||sum)(l),t=v.reduce((a,b)=>a+b,0);return `<div class="dg"><div class="dn">${n}</div><i class="vd"></i>${v.map(x=>`<div class="cf">${fmt(x)}</div>`).join('')}<i class="vd"></i><div class="cf t${k?' tap':''}"${k?` data-day="${k}"`:''}>${fmt(t)}</div></div>`};
@@ -1207,7 +1214,7 @@ let sel=null;const fd=d=>d.toLocaleDateString('en-AU',{day:'numeric',month:'shor
 function render(){
   NMW=null;
   $('total').textContent=fmt(entries.reduce((s,e)=>s+amt(e),0));
-  $('totalx').textContent=fmt(entries.reduce((s,e)=>s+(e.x||0),0));
+  $('totalx').textContent=fmt(entries.reduce((s,e)=>s+(isPers(e)?0:(e.x||0)),0));
   const E=entries.map(e=>Object.assign({e},info(e.d,e.nm)));
   const now=sel?new Date(sel+'T00:00'):new Date(),cur=info(iso(now));
   const ws=new Date(now);ws.setDate(now.getDate()-((now.getDay()+6)%7));
@@ -1237,7 +1244,7 @@ function render(){
   }else{
     const loan=28118.52,paid=entries.filter(e=>e.x&&/^car repayment/i.test(e.cat||'')).reduce((a,e)=>a+e.x,0),left=Math.max(0,loan-paid),pc=Math.round(paid/loan*100);
     const lb=entries.reduce((a,e)=>a+(e.ln||0),0);
-    extra=`<div class="card top tgc"><div class="tg r1 lpb${LP==='car'?' lpon':''}" data-lp="car" role="button"${left<=0?'':''}><span>Car loan <b>${pc}%</b></span><div class="tgb"><i style="width:${Math.min(100,pc)}%"></i></div><span><b>${kc(left)}</b> left</span></div><div class="tg r1 ln lpb${LP==='dir'?' lpon':''}${lb<0?' bad':''}" data-lp="dir" role="button"><span>Director loan</span><div></div><span><b>${kA(Math.abs(lb))}</b></span></div></div>`}
+    extra=`<div class="card top tgc"><div class="tg r1 lpb${LP==='car'?' lpon':''}" data-lp="car" role="button"${left<=0?'':''}><span>Car loan <b>${pc}%</b></span><div class="tgb"><i style="width:${Math.min(100,pc)}%"></i></div><span><b>${kc(left)}</b> left</span></div><div class="tg r1 ln lpb${LP==='dir'?' lpon':''}${lb<0?' bad':''}" data-lp="dir" role="button"><span>Director loan</span><div></div><span><b>${kA(Math.abs(lb))}</b></span></div></div>`+pfmHtml()}
   const sub=`<div class="segs three" id="cft"><button type="button" class="seg${X?'':' on'}" data-cf="inc">Income</button><button type="button" class="seg${X?' on':''}" data-cf="exp">Expenses</button><button type="button" class="seg" data-cf="pro">Profit</button></div>`;
   $('earn').innerHTML=sub+extra+table('Day',dayRows,'',heads)+table('Week',weekRows,'sc w',heads)+table('Month',monthRows,'sc m',heads)+table('Year',yearRows,'sc y',heads)+(X?lpHtml():'');
   const scr=(sel,idx)=>{const el=$('earn').querySelector(sel);if(el&&el.children.length>idx&&idx>0){const k=Math.max(0,idx-1);el.scrollTop=el.children[k].offsetTop-el.children[0].offsetTop}};
@@ -1461,7 +1468,7 @@ function openDay(k,kind){
   $('pt').textContent=dt.toLocaleDateString('en-AU',{weekday:'long'})+' '+String(dt.getDate()).padStart(2,'0')+'-'+MN[dt.getMonth()]+'-'+dt.getFullYear();
   const L=entries.filter(e=>e.d===k&&(popKind==='exp'?(e.x||e.ln):(!e.x&&!e.ln)));
   $('pl').innerHTML=(L.length?L.map(e=>{const i=entries.indexOf(e),de=e.a!==undefined?e.a:(e.del||0),pu=e.pu||0;
-    const lab=e.ln?`<span>Director loan ${e.ln<0?'repaid to you':'from you'}${e.note?' - '+esc(e.note):''}</span><b>${e.ln<0?'-':'+'}${fmt(Math.abs(e.ln))}</b>`:e.x?`<span>Expense: ${esc(e.cat||'')}${e.note?' - '+esc(e.note):''}</span><b class="neg">-${fmt(e.x)}</b>`:`<span>Del ${fmt(de)} / Pick ${fmt(pu)}</span><b>${fmt(de+pu)}</b>`;
+    const lab=e.ln?`<span>Director loan ${e.ln<0?'repaid to you':'from you'}${e.note?' - '+esc(e.note):''}</span><b>${e.ln<0?'-':'+'}${fmt(Math.abs(e.ln))}</b>`:e.x?`<span>${isPers(e)?'Paid for me':'Expense'}: ${esc(e.cat||'')}${e.note?' - '+esc(e.note):''}</span><b class="neg">-${fmt(e.x)}</b>`:`<span>Del ${fmt(de)} / Pick ${fmt(pu)}</span><b>${fmt(de+pu)}</b>`;
     return `<div class="pe"><div class="pi">${lab}</div><div class="pb"><button type="button" class="save alt" data-a="edit" data-i="${i}">Edit</button><button type="button" class="save del" data-a="del" data-i="${i}">Delete</button></div></div>`}).join(''):'<div class="rn">No '+(popKind==='exp'?'expenses':'income')+' for this day</div>')
     +`<button type="button" class="save alt" data-a="add">+ Add ${popKind==='exp'?'expense':'income'} for this day</button>`;
   $('pop').style.display='flex';
@@ -1530,11 +1537,12 @@ function repBuild(){
     A=[['Days worked',String(dw(list))],['Avg per day worked',av(list,dw(list))],['Avg per hour (12 hrs/day)',hr(list)],['Avg per week',av(list,wn)],['Avg per month',av(list,mn)]];
   }
   const X=rk==='exp',F=X?sumX:sum;
-  if(X){const xs=list.filter(e=>e.x),tot=xs.reduce((a,e)=>a+e.x,0),bc={};
+  if(X){const xs=list.filter(e=>e.x&&!isPers(e)),tot=xs.reduce((a,e)=>a+e.x,0),bc={},pm=list.filter(isPers).reduce((a,e)=>a+e.x,0);
     xs.forEach(e=>{const c=e.cat||'Other';bc[c]=(bc[c]||0)+e.x});
     const cs=Object.entries(bc).sort((a,b)=>b[1]-a[1]),top=cs.slice(0,5),rest=cs.slice(5).reduce((a,c)=>a+c[1],0);
     A=[['Entries',String(xs.length)],['Avg per entry',xs.length?fmt(tot/xs.length):'-']].concat(top.map(c=>[c[0],fmt(c[1])]));
-    if(rest)A.push(['Other categories',fmt(rest)])}
+    if(rest)A.push(['Other categories',fmt(rest)]);
+    if(pm)A.push(['Paid for me (personal, not in totals)',fmt(pm)])}
   const heads=X?XH:IH,v=F(list),tot=v.reduce((a,b)=>a+b,0);
   RP={t,sub,v,heads,tot,A,X,F,rows:rows.map(r=>[r[0],F(r[1])])};
   RP.ex=list.filter(e=>e.x).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
@@ -1574,7 +1582,7 @@ function mkCsv(){
   const q=v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const H=['Date','Day','Type','Category','Note','Deliveries','Pickups','Income total','Expense','Director loan (+in / -out)','Mainfreight month','Week of month','Financial year','Synced to Google Sheets'];
   const L=entries.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(e=>{const i=info(e.d,e.nm),de=e.a!==undefined?e.a:(e.del||0),pu=e.pu||0;
-    const ld=!!e.ln;return [e.d,dayName(e.d),ld?'Director loan':e.x?'Expense':'Income',e.x?(e.cat||''):'',(e.x||ld)?(e.note||''):'',(e.x||ld)?'':de.toFixed(2),(e.x||ld)?'':pu.toFixed(2),(e.x||ld)?'':(de+pu).toFixed(2),e.x?e.x.toFixed(2):'',ld?e.ln.toFixed(2):'',i.ym,i.w,'FY'+String(i.y).slice(2),e.s?'Yes':'No']});
+    const ld=!!e.ln;return [e.d,dayName(e.d),ld?'Director loan':isPers(e)?'Paid for me (personal)':e.x?'Expense':'Income',e.x?(e.cat||''):'',(e.x||ld)?(e.note||''):'',(e.x||ld)?'':de.toFixed(2),(e.x||ld)?'':pu.toFixed(2),(e.x||ld)?'':(de+pu).toFixed(2),e.x?e.x.toFixed(2):'',ld?e.ln.toFixed(2):'',i.ym,i.w,'FY'+String(i.y).slice(2),e.s?'Yes':'No']});
   const csv='\ufeff'+[H].concat(L).map(r=>r.map(q).join(',')).join('\r\n');
   const nm='BMP-Cashflow-'+iso(new Date())+'.csv';
   shareFile(new File([csv],nm,{type:'text/csv'}),nm);
@@ -1617,9 +1625,10 @@ async function mkPdf(){
     const rows=R.rows.map(r=>[r[0]].concat(r[1].map(v=>v?mt(v,X):'-')).concat([mt(r[1].reduce((a,b)=>a+b,0),X)]));
     y=pdfTbl(d,y,cols,rows);y+=3}
   const L=[].concat(...(R.rl||[])).filter((e,i,a)=>a.indexOf(e)===i).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  if(X){const rows=[];let tot=0,lt=0;L.forEach(e=>{if(e.x){tot+=e.x;rows.push([pdfDt(e.d),(e.cat||'Expense')+(e.note?' - '+e.note:''),sg(e.x,true)])}else if(e.ln>0){lt+=e.ln;rows.push([pdfDt(e.d),'Director loan'+(e.note?' - '+e.note:''),sg(e.ln,false)])}});
+  if(X){const rows=[],pr=[];let tot=0,lt=0,pt=0;L.forEach(e=>{if(isPers(e)){pt+=e.x;pr.push([pdfDt(e.d),(e.cat||'Personal')+(e.note?' - '+e.note:''),sg(e.x,true)])}else if(e.x){tot+=e.x;rows.push([pdfDt(e.d),(e.cat||'Expense')+(e.note?' - '+e.note:''),sg(e.x,true)])}else if(e.ln>0){lt+=e.ln;rows.push([pdfDt(e.d),'Director loan'+(e.note?' - '+e.note:''),sg(e.ln,false)])}});
     if(rows.length){const t=['','Total expenses',mt(tot,true)];t.b=1;rows.push(t);if(lt){const q=['','Total director loan',mt(lt,false)];q.b=1;rows.push(q)}
-      y=pdfSec(d,y,'Entries');y=pdfTbl(d,y,[{t:'Date',x:17},{t:'Description',x:55,w:105},{t:'Amount',x:193,al:'right'}],rows)}}
+      y=pdfSec(d,y,'Entries');y=pdfTbl(d,y,[{t:'Date',x:17},{t:'Description',x:55,w:105},{t:'Amount',x:193,al:'right'}],rows);y+=3}
+    if(pr.length){const t=['','Total paid for me',mt(pt,true)];t.b=1;pr.push(t);y=pdfSec(d,y,'Paid for me (personal, not a business expense)');y=pdfTbl(d,y,[{t:'Date',x:17},{t:'Description',x:55,w:105},{t:'Amount',x:193,al:'right'}],pr)}}
   else{const rows=[];let td=0,tp=0;L.forEach(e=>{const de=e.a!==undefined?e.a:(e.del||0),pu=e.pu||0;if(de||pu){td+=de;tp+=pu;rows.push([pdfDt(e.d),(e.note||'Income')+(e.nm?' (next month)':''),de?fmt(de):'-',pu?fmt(pu):'-',sg(de+pu,false)])}});
     if(rows.length){const t=['','Total',fmt(td),fmt(tp),mt(td+tp,false)];t.b=1;rows.push(t);
       y=pdfSec(d,y,'Entries');y=pdfTbl(d,y,[{t:'Date',x:17},{t:'Description',x:55,w:50},{t:'Deliveries',x:130,al:'right'},{t:'Pickups',x:160,al:'right'},{t:'Total',x:193,al:'right'}],rows)}}
@@ -1643,7 +1652,7 @@ window.addEventListener('resize',fit);window.addEventListener('orientationchange
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.open&&d.classList&&d.classList.contains('bk'))document.querySelectorAll('#rep details.bk').forEach(o=>{if(o!==d)o.open=false});fit()},true);
 /* ===== PROFIT / GST / TAX, PAY + REMINDER BANNERS, TOOLS, BACKUP, LOCK, FY PACK ===== */
 const PAY_START='2026-10-13';
-const APPV='16 Dec 2026, 08:15 (Wallet renamed Accounts, Money and Records groups, Bills renamed Dues)';
+const APPV='18 Dec 2026, 05:30 (Personal category kept out of business totals and GST, Paid for me total)';
 const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let CFG=Object.assign({gst:true,incGst:'ex',tax:25,sal:2146,sup:257.52,dt:1000,net:1641},jget('cfg',{}));if(CFG.sal===1641)CFG.sal=2146;
@@ -1654,8 +1663,8 @@ const kN=n=>(n<0?'-':'')+'A$'+Math.abs(Math.round(n)).toLocaleString('en-AU');
 const todayK=()=>iso(new Date());
 /* GST: income entered ex-GST (default) or incl-GST; expenses entered incl-GST except GST-free categories */
 function gInc(e){const a=amt(e);if(!CFG.gst)return{n:a,g:0};if(CFG.incGst==='inc'){const n=a/1.1;return{n,g:a-n}}return{n:a,g:a*.1}}
-function gExp(e){const c=e.cat||'',rep=/repayment|\(ATO\)/i.test(c),free=rep||/^(salary|superannuation|employee (wages|super)|registration|asic)/i.test(c);const g=(CFG.gst&&!free)?e.x/11:0;return{n:e.x-g,g,rep}}
-function agg(f){let I=0,Ig=0,X=0,Xg=0;entries.forEach(e=>{if(e.ln||!f(e))return;if(e.x){const c=gExp(e);if(c.rep)return;X+=c.n;Xg+=c.g}else{const c=gInc(e);I+=c.n;Ig+=c.g}});return{I,Ig,X,Xg,P:I-X}}
+function gExp(e){const c=e.cat||'',pers=isPers(e),rep=!pers&&/repayment|\(ATO\)/i.test(c),free=pers||rep||/^(salary|superannuation|employee (wages|super)|registration|asic)/i.test(c);const g=(CFG.gst&&!free)?e.x/11:0;return{n:e.x-g,g,rep,pers}}
+function agg(f){let I=0,Ig=0,X=0,Xg=0;entries.forEach(e=>{if(e.ln||!f(e))return;if(e.x){const c=gExp(e);if(c.rep||c.pers)return;X+=c.n;Xg+=c.g}else{const c=gInc(e);I+=c.n;Ig+=c.g}});return{I,Ig,X,Xg,P:I-X}}
 const qRange=ym=>{const Y=+ym.slice(0,4),M=+ym.slice(5),s=Math.floor((M-1)/3)*3;return[s,Y,MN[s]+'-'+MN[s+2]]};
 function proView(){
   const now=new Date(),cur=info(iso(now)),fy=fyOf(cur.ym);
@@ -1798,11 +1807,11 @@ async function impBackup(f){if(!f)return;let j;try{j=JSON.parse(await f.text())}
 /* ===== financial year pack ===== */
 function fyData(fy){const L=entries.filter(e=>info(e.d,e.nm).y===fy);
   const months=[];for(let i=0;i<12;i++){const mm=(6+i)%12,yy=i<6?fy-1:fy,k=yy+'-'+String(mm+1).padStart(2,'0');if(k<BIZ_YM)continue;months.push([MN[mm]+' '+yy,agg(e=>info(e.d,e.nm).ym===k)])}
-  const T=agg(e=>info(e.d,e.nm).y===fy),cats={},reps={};let sal=0,sup=0,truck=0;
-  L.forEach(e=>{if(!e.x)return;const c=e.cat||'Other',g=gExp(e),o=g.rep?reps:cats;(o[c]=o[c]||{t:0,g:0,n:0});o[c].t+=e.x;o[c].g+=g.g;o[c].n+=g.n;if(/^(salary|employee wages)/i.test(c))sal+=e.x;if(/^(superannuation|employee super)/i.test(c))sup+=e.x;if(/^truck repayment/i.test(c))truck+=e.x});
+  const T=agg(e=>info(e.d,e.nm).y===fy),cats={},reps={},pers={};let sal=0,sup=0,truck=0,pm=0;
+  L.forEach(e=>{if(!e.x)return;const c=e.cat||'Other',g=gExp(e),o=g.pers?pers:g.rep?reps:cats;if(g.pers)pm+=e.x;(o[c]=o[c]||{t:0,g:0,n:0});o[c].t+=e.x;o[c].g+=g.g;o[c].n+=g.n;if(/^(salary|employee wages)/i.test(c))sal+=e.x;if(/^(superannuation|employee super)/i.test(c))sup+=e.x;if(/^truck repayment/i.test(c))truck+=e.x});
   const dl=entries.reduce((a,e)=>a+(e.ln||0),0),tp=entries.filter(e=>e.x&&/^truck repayment/i.test(e.cat||'')).reduce((a,e)=>a+e.x,0);
   const bas=basList(fy),setAside=ST.tax.filter(t=>fyOf(info(t.d).ym)===fy).reduce((a,t)=>a+(+t.a||0),0);
-  return{bas,setAside,fy,months,T,cats:Object.entries(cats).sort((a,b)=>b[1].t-a[1].t),reps:Object.entries(reps),sal,sup,truck,dl,left:Math.max(0,TRUCK.price-TRUCK.deposit-tp),tax:Math.max(0,T.P)*CFG.tax/100}}
+  return{bas,setAside,fy,months,T,cats:Object.entries(cats).sort((a,b)=>b[1].t-a[1].t),reps:Object.entries(reps),pers:Object.entries(pers),pm,sal,sup,truck,dl,left:Math.max(0,TRUCK.price-TRUCK.deposit-tp),tax:Math.max(0,T.P)*CFG.tax/100}}
 function fyCsv(fy){const D=fyData(fy),q=v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},f2=n=>(+n).toFixed(2),R=[];
   R.push(['BMP Westside - Financial year FY'+String(fy).slice(2)+' (1 Jul '+(fy-1)+' - 30 Jun '+fy+')']);R.push(['GST registered',CFG.gst?'Yes':'No']);R.push([]);
   R.push(['Month','Income (ex GST)','GST collected','Expenses (ex GST)','GST credits','Profit before depreciation']);
@@ -1810,11 +1819,12 @@ function fyCsv(fy){const D=fyData(fy),q=v=>{v=String(v==null?'':v);return /[",\r
   R.push(['Total',f2(D.T.I),f2(D.T.Ig),f2(D.T.X),f2(D.T.Xg),f2(D.T.P)]);R.push([]);
   R.push(['Expense category','Total paid','GST included','Ex GST']);D.cats.forEach(c=>R.push([c[0],f2(c[1].t),f2(c[1].g),f2(c[1].n)]));R.push([]);
   R.push(['Loan repayments (not expenses)','Paid']);D.reps.forEach(c=>R.push([c[0],f2(c[1].t)]));R.push([]);
+  if(D.pers.length){R.push(['Paid for me: personal purchases on the business card (not expenses, no GST credit)','Paid']);D.pers.forEach(c=>R.push([c[0],f2(c[1].t)]));R.push([])}
   R.push(['BAS by quarter','Sales incl GST (G1)','GST on sales (1A)','GST on purchases (1B)','Net GST','Wages (W1)','PAYG withheld (W2)','Status']);
   D.bas.forEach(b=>R.push([b.ql+' '+b.qy,f2(b.g1),f2(b.ga),f2(b.gb),f2(b.net),f2(b.w1),f2(b.w2),ST.bas[b.qe]?'Paid '+ST.bas[b.qe].d:'Not marked paid']));R.push([]);
   R.push(['Salary paid',f2(D.sal)]);R.push(['Superannuation paid',f2(D.sup)]);R.push(['Net GST for the year (collected - credits)',f2(D.T.Ig-D.T.Xg)]);
   R.push(['Profit before depreciation',f2(D.T.P)]);R.push(['Depreciation (accountant to enter)','']);R.push(['Company tax set-aside at '+CFG.tax+'%',f2(D.tax)]);R.push(['Company tax actually set aside (tracker)',f2(D.setAside)]);
-  R.push(['Truck loan paid this year',f2(D.truck)]);R.push(['Truck loan remaining (today)',f2(D.left)]);R.push(['Director loan balance today (+ company owes you)',f2(D.dl)]);
+  R.push(['Personal purchases paid by the business (paid for me)',f2(D.pm)]);R.push(['Truck loan paid this year',f2(D.truck)]);R.push(['Truck loan remaining (today)',f2(D.left)]);R.push(['Director loan balance today (+ company owes you)',f2(D.dl)]);
   const nm='BMP-FY'+String(fy).slice(2)+'-accountant-pack.csv';shareFile(new File(['﻿'+R.map(r=>r.map(q).join(',')).join('\r\n')],nm,{type:'text/csv'}),nm)}
 async function fyPdf(fy){const J=window.jspdf;if(!J){alert('PDF tool is still loading. Check your internet and try again.');return}
   const D=fyData(fy),d=new J.jsPDF({unit:'mm',format:'a4'});let y=60;lhDraw(d);
@@ -1826,9 +1836,10 @@ async function fyPdf(fy){const J=window.jspdf;if(!J){alert('PDF tool is still lo
   y=pdfSec(d,y,'Expenses by category');
   y=pdfTbl(d,y,[{t:'Category',x:17},{t:'Total paid',x:120,al:'right'},{t:'GST incl.',x:158,al:'right'},{t:'Ex GST',x:193,al:'right'}],D.cats.map(c=>[c[0],N(c[1].t),fmt(c[1].g),N(c[1].n)]),{sz:9});y+=3;
   if(D.reps.length){y=pdfSec(d,y,'Loan repayments (not expenses)');y=pdfTbl(d,y,[{t:'Loan',x:17},{t:'Paid',x:193,al:'right'}],D.reps.map(c=>[c[0],N(c[1].t)]));y+=3}
+  if(D.pers.length){y=pdfSec(d,y,'Paid for me (personal, not expenses, no GST credit)');y=pdfTbl(d,y,[{t:'Category',x:17},{t:'Paid',x:193,al:'right'}],D.pers.map(c=>[c[0],N(c[1].t)]));y+=3}
   if(D.bas.length){y=pdfSec(d,y,'BAS by quarter');y=pdfTbl(d,y,[{t:'Quarter',x:17},{t:'Sales (G1)',x:62,al:'right'},{t:'GST 1A',x:90,al:'right'},{t:'GST 1B',x:117,al:'right'},{t:'Wages W1',x:150,al:'right'},{t:'PAYG W2',x:175,al:'right'},{t:'Paid',x:193,al:'right'}],D.bas.map(b=>[b.ql+' '+b.qy,fmt(b.g1),fmt(b.ga),fmt(b.gb),fmt(b.w1),fmt(b.w2),ST.bas[b.qe]?'Yes':'-']),{sz:8});y+=3}
   y=pdfSec(d,y,'Year totals');
-  const yt=[['Salary paid',N(D.sal)],['Superannuation paid',N(D.sup)],['Net GST for the year',P(D.T.Ig-D.T.Xg)],['Profit before depreciation',P(D.T.P)],['Depreciation (accountant to enter)','________'],['Company tax set-aside at '+CFG.tax+'%',N(D.tax)],['Company tax actually set aside (tracker)',N(D.setAside)],['Truck loan paid this year',N(D.truck)],['Truck loan remaining today',N(D.left)],['Director loan balance today (+ company owes you)',P(D.dl)]];
+  const yt=[['Salary paid',N(D.sal)],['Superannuation paid',N(D.sup)],['Net GST for the year',P(D.T.Ig-D.T.Xg)],['Profit before depreciation',P(D.T.P)],['Depreciation (accountant to enter)','________'],['Company tax set-aside at '+CFG.tax+'%',N(D.tax)],['Company tax actually set aside (tracker)',N(D.setAside)],['Personal purchases paid by the business',N(D.pm)],['Truck loan paid this year',N(D.truck)],['Truck loan remaining today',N(D.left)],['Director loan balance today (+ company owes you)',P(D.dl)]];
   y=pdfTbl(d,y,[{t:'Item',x:17},{t:'Amount',x:193,al:'right'}],yt);
   lhFoot(d);const nm='BMP-FY'+String(fy).slice(2)+'-accountant-pack.pdf';await shareFile(new File([d.output('blob')],nm,{type:'application/pdf'}),nm)}
 /* ===== app lock (PIN + optional Face ID) ===== */
@@ -2916,13 +2927,13 @@ function cbRange(){const t=new Date(todayK()+'T00:00'),y=t.getFullYear(),m=t.get
   if(P==='quarter'){const q=m>=9?9:m>=6?6:m>=3?3:0;return[D(y,q,1),D(y,q+3,0)]}
   const fy=m>=6?y+1:y,o=P==='lfy'?1:0;return[D(fy-1-o,6,1),D(fy-o,6,0)]}
 function cbAll(){const L=[];entries.forEach(e=>{if(e.ln)return;const i=info(e.d,e.nm),b={d:e.d,ym:i.ym,w:i.w,note:(e.note||'').trim()||'(no description)'};
-  if(e.x)L.push(Object.assign({k:'Expense',ty:e.cat||'Other',amt:e.x},b));
+  if(e.x)L.push(Object.assign({k:'Expense',ty:e.cat||'Other',amt:e.x,pers:isPers(e)},b));
   else{const de=e.a!==undefined?e.a:(e.del||0),pu=e.pu||0;if(de)L.push(Object.assign({k:'Income',ty:'Deliveries',amt:de},b));if(pu)L.push(Object.assign({k:'Income',ty:'Pickups',amt:pu},b))}});return L}
 const cbKey=(d,l)=>d==='type'?l.ty:d==='note'?l.note:d==='month'?l.ym:d==='week'?l.ym+' W'+l.w:d==='day'?l.d:d==='kind'?l.k:'';
 const cbLab=(d,k)=>d==='month'?ymName(k):d==='week'?ymName(k.slice(0,7))+k.slice(7):d==='day'?dAU(k,{weekday:'short',day:'numeric',month:'short'}):k;
 function cbCalc(K){K=K||CB.kind;const all=cbAll(),[f,t]=cbRange();
   const bm=['month','lmonth','quarter','fy','lfy'].includes(CB.per),inR=l=>bm?((!f||l.ym>=f.slice(0,7))&&(!t||l.ym<=t.slice(0,7))):((!f||l.d>=f)&&(!t||l.d<=t));
-  const L=all.filter(l=>(K==='both'||(K==='inc')===(l.k==='Income'))&&inR(l)&&(!CB.sel.length||CB.sel.includes(l.ty)));
+  const L=all.filter(l=>(K==='both'||(K==='inc')===(l.k==='Income'))&&inR(l)&&(CB.sel.length?CB.sel.includes(l.ty):!l.pers));
   const R=new Map(),C=new Set();let inc=0,exp=0;
   L.forEach(l=>{if(l.k==='Income')inc+=l.amt;else exp+=l.amt;const a=cbKey(CB.g1,l),b=CB.g2==='none'?'':cbKey(CB.g2,l);C.add(b);
     if(!R.has(a))R.set(a,{n:0,t:0,c:new Map()});const r=R.get(a);const v=K==='both'&&l.k==='Expense'?-l.amt:l.amt;r.n++;r.t+=v;const c=r.c.get(b)||{n:0,t:0};c.n++;c.t+=v;r.c.set(b,c)});
@@ -3003,9 +3014,16 @@ document.addEventListener('click',ev=>{const t=ev.target,k=t.closest&&t.closest(
   if(t.id==='ackm'){const y=$('ackpop').dataset.ym;$('ackpop').style.display='none';showTab('earn');try{cf='cash';render()}catch(e){}openMf(y);return}
   if(t.id==='ackx'||t.id==='ackpop')$('ackpop').style.display='none'});
 let LP=null;
+/* Paid for me: Personal entries this financial year (not business expenses, no GST credit) */
+const pfmFy=()=>fyOf(info(todayK()).ym),pfmList=()=>{const fy=pfmFy();return entries.filter(e=>isPers(e)&&info(e.d,e.nm).y===fy)};
+function pfmHtml(){const L=pfmList();if(!L.length)return '';const t=L.reduce((a,e)=>a+e.x,0);
+  return `<div class="card top tgc one pfm"><div class="tg r1 ln lpb${LP==='me'?' lpon':''}" data-lp="me" role="button"><span>Paid for me · FY${String(pfmFy()).slice(2)}</span><div class="pfs">${L.length} personal buy${L.length>1?'s':''} · not in totals</div><span><b>${'A$'+Math.round(t).toLocaleString('en-AU')}</b></span></div></div>`}
 function lpHtml(){if(!LP)return '';
   const rows=[];let tot=0,title='',foot='';
-  if(LP==='car'){title='Car loan repayments';
+  if(LP==='me'){title='Paid for me · FY'+String(pfmFy()).slice(2);
+    pfmList().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).forEach(e=>{tot+=e.x;rows.push(`<div class="lpr"><span>${dAU(e.d)}</span><span class="n">${esc(e.note||e.cat||'Personal')}</span><b>${fmt(e.x)}</b></div>`)});
+    foot=`Total <b>${fmt(tot)}</b> · kept out of expenses, profit and GST`}
+  else if(LP==='car'){title='Car loan repayments';
     const L=entries.filter(e=>e.x&&/^car repayment/i.test(e.cat||'')).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     L.forEach(e=>{tot+=e.x;rows.push(`<div class="lpr"><span>${dAU(e.d)}</span><span class="n">${esc(e.note||e.cat||'Car repayment')}</span><b>${fmt(e.x)}</b></div>`)});
     foot=`Paid so far <b>${fmt(tot)}</b>`}
