@@ -1283,6 +1283,8 @@ html.ds:not(.ds-light):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not
 html.ds.ds-light:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) #f:has(.seg.on[data-m="exp"]),html.ds.ds-light:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) #earn.xm .card.sec,html.ds.ds-light:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) #rep.xrd .card.sec{background:#FFF6F7!important;border-color:#F1C6CC!important}
 html.ds:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) #f:has(.seg.on[data-m="exp"]) input,html.ds:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) #f:has(.seg.on[data-m="exp"]) select{border-color:rgba(255,120,132,.4)!important}
 
+@media (min-width:900px) and (min-height:520px){html.ds:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) .topwrap>.card.top:not(.top2) .r.vp{font-size:18px!important;letter-spacing:-.015em!important}html.ds:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) .topwrap>.card.top:not(.top2) .ttl{font-size:22px!important;letter-spacing:.1em!important}}
+
 </style>
 </head>
 <body>
@@ -3422,7 +3424,8 @@ if(typeof toolsView==='function'){const tv=toolsView;toolsView=function(){const 
   try{if(tl==='set'){const c=document.querySelector('#tools .card.tl');if(c&&!c.querySelector('.dslk')){c.insertAdjacentHTML('afterbegin',dsLookHtml());try{fit()}catch(e){}}}}catch(e){}return x};window.toolsView=toolsView}
 /* Home summary */
 const MNL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-function dsDash(){if(window.BMP_VIEW)return '';
+function dsOn(){return document.documentElement.classList.contains('ds')}
+function dsDash(){if(window.BMP_VIEW||!dsOn())return '';
   let cur,a;try{cur=info(todayK()).ym;a=agg(e=>info(e.d,e.nm).ym===cur)}catch(e){return ''}
   const open=(BILLS||[]).filter(x=>x.st==='open'),nb=open.filter(x=>x.k==='bill').length,nc=open.filter(x=>x.k==='course').length;
   const m=MNL[+cur.slice(5)-1],p=a.P,k=n=>'A$'+Math.round(Math.abs(n)).toLocaleString('en-AU');
@@ -3432,7 +3435,7 @@ function dsDash(){if(window.BMP_VIEW)return '';
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dsgo]');if(!b)return;const g=b.dataset.dsgo;
   if(g==='r'){showTab('rep');return}
   blTab=g;blSel=null;goWallet('bills')});
-function skel(){return `<div class="card dsdash dssk"><i></i><i></i><i></i></div>`}
+function skel(){if(!dsOn())return '';return `<div class="card dsdash dssk"><i></i><i></i><i></i></div>`}
 if(typeof homeRender==='function'){const hr=homeRender;homeRender=function(){const x=hr.apply(this,arguments);
   try{if(entries.length)window.dsLoaded=true;const el=$('home');if(el&&!window.BMP_VIEW&&!el.querySelector('.dsdash')){const signed=tok&&Date.now()<tokExp,empty=!entries.length;
     el.insertAdjacentHTML('afterbegin',signed&&empty&&!window.dsLoaded?skel():dsDash());const g=el.querySelector(':scope>.hgap');if(g)g.remove()}}catch(e){}
@@ -3443,6 +3446,7 @@ if(typeof render==='function'){const r=render;render=function(){const x=r.apply(
 setTimeout(()=>{window.dsLoaded=true;try{if(document.querySelector('#home .dssk'))homeRender()}catch(e){}},6000);
 try{homeRender();if($('tools').classList.contains('on'))toolsView()}catch(e){}
 dsEmpty();
+if(window.dsSet){const ds0=window.dsSet;window.dsSet=function(){const x=ds0.apply(this,arguments);try{document.querySelectorAll('#home .dsdash').forEach(e=>e.remove());homeRender()}catch(e){}return x}}
 })();
 
 </script>
