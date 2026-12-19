@@ -1081,6 +1081,7 @@ html body #earn .pmh{font-size:11.5px;opacity:.75;margin-top:6px}
 html body #earn .pmfb{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}html body #earn .pmfb .mini{padding:6px 16px}
 html body #earn .pmfb>.lpx:first-child{margin-right:auto}html body #earn .pmfb .pmdel{color:#ff8a98;border-color:rgba(255,120,140,.45)}
 html body #earn .pmfo .lpl{max-height:18vh}
+html body #earn .lpme .lpl{max-height:128px;overflow-y:auto;-webkit-overflow-scrolling:touch}html body #earn .lpme .lpr{height:32px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 html body #earn .card.lpc.pmc{background:linear-gradient(150deg,rgba(255,222,140,.17),rgba(226,184,87,.09) 50%,rgba(200,160,70,.13)),rgba(40,32,14,.18)!important;border:1px solid rgba(226,184,87,.55)!important}
 html body #earn .pmc .lpl,html body #earn .pmfo .lpl{max-height:96px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 html body #earn .pmc .pmr{height:32px;box-sizing:border-box;padding-top:0;padding-bottom:0}
@@ -1112,6 +1113,9 @@ html body .card.tabs .tab[data-t="form"]:not(#_):not(#__):not(#___):not(#____),h
 #fab svg{width:30px;height:30px;fill:none;stroke:#E4002B;stroke-width:3.6;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(228,0,43,.5))}
 #fab:active{transform:scale(.93)}
 html.view #fab{display:none!important}
+/* + button: nearly see-through so text behind it shows; the red plus stays clear */
+html body #fab{background:rgba(40,110,230,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1.5px solid rgba(120,175,255,.45)!important;box-shadow:0 2px 10px rgba(0,25,80,.25)!important}
+html body #fab svg{filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
 #fab svg{transition:transform .25s ease}
 #fab.x svg{transform:rotate(45deg)}
 
@@ -3118,7 +3122,7 @@ function lpHtml(){if(!LP)return '';
     const L=entries.filter(e=>e.ln).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     L.forEach(e=>{tot+=e.ln;rows.push(`<div class="lpr"><span>${dAU(e.d)}</span><span class="n">${e.ln<0?'Repaid to you':'From you'}${e.note?' - '+esc(e.note):''}</span><b class="${e.ln<0?'cg':'cr'}">${e.ln<0?'-':'+'}${fmt(Math.abs(e.ln))}</b></div>`)});
     foot=`Balance <b>${fmt(Math.abs(tot))}</b> ${tot<0?'overdrawn':'owed to you'}`}
-  return `<div class="lpdiv"></div><div class="card lpc"><div class="lph"><span>${title}</span><button type="button" class="lpx" data-lp="close">Close</button></div><div class="lpl">${rows.join('')||'<div class="rn">No transactions yet</div>'}</div><div class="lpf">${foot}</div></div><div class="lpdiv"></div>`}
+  return `<div class="lpdiv"></div><div class="card lpc${LP==='me'?' lpme':''}"><div class="lph"><span>${title}</span><button type="button" class="lpx" data-lp="close">Close</button></div><div class="lpl">${rows.join('')||'<div class="rn">No transactions yet</div>'}</div><div class="lpf">${foot}</div></div><div class="lpdiv"></div>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-lp]');if(!b||!$('earn')||!$('earn').contains(b))return;
   const k=b.dataset.lp;LP=(k==='close'||LP===k)?null:k;render();
   if(LP){const d=$('earn').querySelector('.lpc');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}});
@@ -3350,7 +3354,7 @@ function homeRender(){const el=$('home');if(!el||window.BMP_VIEW)return;
   el.innerHTML=cards.join('<div class="hdiv hv"></div>')
    +(cards.length?'<div class="hdiv"></div>':'<div class="hgap"></div>')+last+(last?'<div class="hdiv"></div>':'')
    +wkHtml()+'<div class="hdiv"></div>'
-   +`<div class="card tl hn qac"><div class="pfh">Quick actions</div><div class="qa"><button type="button" data-qa="fuel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6.5 8h5"/><path d="M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Fuel</span></button><button type="button" data-qn="acc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5.5" width="20" height="3.5" rx=".6"/><rect x="3.5" y="9" width="3.5" height="6.5"/><rect x="10.25" y="9" width="3.5" height="6.5"/><rect x="17" y="9" width="3.5" height="6.5"/><rect x="2" y="15.5" width="20" height="3.5" rx=".6"/></svg><span>CHEP Accounts</span></button><button type="button" data-qn="cash"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg><span>Cash</span></button><button type="button" data-qn="bills"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9.5 15h6"/></svg><span>Dues</span></button></div>${QAM?`<div class="qam">${esc(QAM)}</div>`:''}</div><img class="qtruck" src="img/truck2.gif" alt="">`;
+   +`<div class="card tl hn qac"><div class="pfh">Quick actions</div><div class="qa"><button type="button" data-qa="fuel"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6.5 8h5"/><path d="M14 9h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Fuel</span></button><button type="button" data-qn="acc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5.5" width="20" height="3.5" rx=".6"/><rect x="3.5" y="9" width="3.5" height="6.5"/><rect x="10.25" y="9" width="3.5" height="6.5"/><rect x="17" y="9" width="3.5" height="6.5"/><rect x="2" y="15.5" width="20" height="3.5" rx=".6"/></svg><span>CHEP</span></button><button type="button" data-qn="cash"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg><span>Cash</span></button><button type="button" data-qn="bills"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9.5 15h6"/></svg><span>Dues</span></button></div>${QAM?`<div class="qam">${esc(QAM)}</div>`:''}</div><img class="qtruck" src="img/truck2.gif" alt="">`;
   try{paintInbox()}catch(e){}homeBadge()}
 (function(){const r=render;render=function(){const x=r.apply(this,arguments);try{homeRender()}catch(e){}return x};window.render=render;
   const la=loadAdvice;loadAdvice=async function(){const x=await la.apply(this,arguments);try{homeRender()}catch(e){}return x};
