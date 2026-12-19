@@ -1099,6 +1099,9 @@ html body #home .qa{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:
 html body #home .qa button{min-height:46px!important;padding:5px 2px!important;gap:2px!important;font-size:11px!important;line-height:1.15}
 html body #home .qa button .ico{width:19px!important;height:19px!important}
 html body #home .qa button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ntl{margin-top:8px;font-size:13px;display:grid;gap:4px}.ntl>b{font-size:12px;color:var(--muted);font-weight:600}.ntl>div{display:flex;justify-content:space-between;gap:10px}.ntl>div span:first-child{color:var(--muted);white-space:nowrap}.ntl>div span:last-child{text-align:right}
+.ntcf{margin-top:8px}.ntcf summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.ntgo{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:8px 10px;border-radius:10px;border:1px dashed var(--edge);background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}.ntgo .ico{width:18px;height:18px;flex:none}.ntgo span{flex:1}.ntgo b{color:var(--accent);font-weight:600}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem("lk")||"null").pin)document.documentElement.classList.add("locked")}catch(e){}</script>
 <style>
@@ -1286,9 +1289,9 @@ function silentSign(){
 }
 
 /* form + postMessage transport: works where Safari blocks fetch to Apps Script */
-function pxForm(q){return new Promise((res,rej)=>{
+function pxForm(q,u){return new Promise((res,rej)=>{
   const id='f'+Math.random().toString(36).slice(2),ifr=document.createElement('iframe'),f=document.createElement('form'),i=document.createElement('input');
-  ifr.name=id;ifr.style.display='none';f.method='POST';f.action=PX.u;f.target=id;i.type='hidden';i.name='p';i.value=JSON.stringify(Object.assign({id},q));f.appendChild(i);
+  ifr.name=id;ifr.style.display='none';f.method='POST';f.action=u||PX.u;f.target=id;i.type='hidden';i.name='p';i.value=JSON.stringify(Object.assign({id},q));f.appendChild(i);
   let t;const h=e=>{const d=e.data;if(d&&d.bmp===id)done(res,d.r)};
   const done=(fn,v)=>{clearTimeout(t);window.removeEventListener('message',h);ifr.remove();f.remove();fn(v)};
   t=setTimeout(()=>done(rej,{message:'timed out. Paste the new script, then Deploy > Manage deployments > New version'}),25000);
@@ -2438,7 +2441,7 @@ async function loadInbox(){
   }catch(e){INBX=[]}
   finally{ibBusy=false}
   paintInbox()}
-function mBadge(){const eb=$('ebdg');if(!eb)return;const n=window.BMP_VIEW?0:(typeof blSoonCount==='function'?blSoonCount():0);eb.textContent=n||'';eb.style.display=n?'inline-block':'none';try{homeBadge()}catch(e){}}
+function mBadge(){const eb=$('ebdg');if(!eb)return;const n=window.BMP_VIEW?0:(typeof blSoonCount==='function'?blSoonCount():0);eb.textContent=n||'';eb.style.display=n?'inline-block':'none';try{if(!window.BMP_VIEW&&typeof NT!=='undefined'&&NT&&'setAppBadge' in navigator&&window.Notification&&Notification.permission==='granted')(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}try{homeBadge()}catch(e){}}
 function paintInbox(){
   const old=$('inbx');if(old)old.remove();
   mBadge();
@@ -2518,7 +2521,9 @@ function billsHtml(){
     const k=blTab==='c'?'course':'doc',L=open.filter(x=>x.k===k).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
     h+=L.length?`<div style="margin-top:6px">`+L.map(blRow).join('')+`</div>`:`<div class="blmt">${k==='course'?'No courses due.':'No documents expiring.'} New Beakon emails appear here.</div>`;
   }
+  if(!window.BMP_VIEW&&(typeof NT==='undefined'||!NT||!NT.g))h+=`<button type="button" class="ntgo" data-ntgo="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Get a phone alert before each due date</span><b>Set up</b></button>`;
   return h+'</div>'}
+addEventListener('click',ev=>{const g=ev.target.closest&&ev.target.closest('[data-ntgo]');if(!g)return;tl='dat';WL=null;const t=document.querySelector('.tab[data-t=tools]');if(t)t.click();setTimeout(()=>{const c=$('ntc');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},120)});
 async function blWrite(key,due,st,nt){
   const r=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:SID,range:'Bills!A2:M'});
   const v=(r.payload&&r.payload.values)||[],i=v.findIndex(q=>String(q[1])===key&&String(q[5]||'')===due);
@@ -2649,7 +2654,14 @@ if(window.BMP_VIEW)(function(){const add=()=>{try{const g=$('gcard');if(!g||PX||
 const NTK='bmpNotif';let NT=null;try{NT=JSON.parse(localStorage.getItem(NTK)||'null')}catch(e){}
 const ntOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntHome=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-async function ntCall(path,body){const r=await fetch(NT.u.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'X-Key':NT.k,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+const ntLink=()=>NT&&NT.u&&NT.k?{u:NT.u,k:NT.k}:PX?{u:PX.u,k:PX.k}:null;
+async function gasOp(op,extra){const L=ntLink();if(!L)throw new Error('connect BMP Hub Link first');const q=Object.assign({k:L.k,op},extra||{});let j=null;
+  try{const r=await fetch(L.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q)});j=await r.json()}catch(e){j=null}
+  if(!j){try{j=await pxForm(q,L.u)}catch(e){throw new Error('cannot reach BMP Hub Link')}}
+  if(j&&j.error)throw new Error(j.code===403&&j.error==='bad key'?'wrong key':j.code===404?'not subscribed yet':/sheet not allowed|unknown request/.test(j.error)?'paste the new BMP Hub Link script and deploy a new version first':String(j.error).slice(0,80));
+  return j.data}
+async function ntCall(path,body){if(NT&&NT.g){const op={'/vapid':'pushKey','/subscribe':'pushSub','/schedule':'pushSched','/test':'pushTest','/unsubscribe':'pushOff'}[path];return gasOp(op,body)}
+  const r=await fetch(NT.u.replace(/\/+$/,'')+path,{method:body?'POST':'GET',headers:{'X-Key':NT.k,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(!r.ok)throw new Error(r.status===403?'wrong key':r.status===404?'not subscribed yet':'service said '+r.status);return r.json()}
 const ntSub=async()=>{const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()};
 const ntKey=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -2668,26 +2680,48 @@ async function ntOn(){if(!ntHome())throw new Error('Open BMP Hub from its Home S
   const reg=await navigator.serviceWorker.ready,{key}=await ntCall('/vapid');
   const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntKey(key)});
   await ntCall('/subscribe',{sub:sub.toJSON()});await ntSync(true)}
+/* Dues alerts the BMP Hub Link script sends (same stages as checkAlerts in Code.gs) */
+const NT_ST={bill:[7,1,0,-1],course:[7,1,0,-1],doc:[30,7,0]};
+function ntNext(){const out=[],t=new Date();t.setHours(0,0,0,0);
+  (BILLS||[]).forEach(x=>{if(x.st!=='open'||!NT_ST[x.k])return;const n=blLeft(x.due);if(n===null)return;
+    const s=NT_ST[x.k].filter(v=>v<n&&(v>=0||n<=3)).sort((a,b)=>b-a)[0];if(s===undefined)return;
+    const d=new Date(x.due+'T08:00');d.setDate(d.getDate()-s);
+    out.push({d,nm:x.k==='bill'?x.p.replace(/ Pty Ltd/i,''):(x.dt||x.p),w:(x.k==='bill'?'bill ':x.k==='course'?'course ':'document ')+(s<0?(x.k==='doc'?'expired':'overdue'):(x.k==='doc'?'expires ':'due ')+(s===0?'today':s===1?'tomorrow':'in '+s+' days'))})});
+  return out.sort((a,b)=>a.d-b.d).slice(0,4)}
+const ntWhat='Bills and courses: 7 days before, the day before, on the day, and once if overdue. Documents: 30 days and 7 days before, and on the day. Sent between 8 am and 8 pm, with no amounts. The weekly backup, BAS and PAYG reminders come too.';
+function ntNextHtml(){const L=ntNext();if(!L.length)return '<div class="hint">No alerts coming up. New dues from your email are picked up automatically.</div>';
+  return '<div class="ntl"><b>Next alerts</b>'+L.map(a=>`<div><span>${a.d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})}, 8 am</span><span>${esc(a.nm)} · ${a.w}</span></div>`).join('')+'</div>'}
 function ntHtml(){const on=!!NT,perm=ntOk()?Notification.permission:'unsupported';
-  return `<div class="card tl" id="ntc"><div class="pfh">Notifications</div>`+
-  (!on?`<div class="hint">Reminders for the weekly backup and payments coming due (BAS, PAYG, bills). Paste the service link and key from your Cloudflare setup. Stored on this device only.</div>
+  if(!on)return `<div class="card tl" id="ntc"><div class="pfh">Phone alerts</div><div class="hint">Get an alert on this phone before each Dues date. ${ntWhat}</div>`+
+  (PX?`<button type="button" class="mini go" id="nt_g" style="width:100%;margin-top:8px">Turn on phone alerts</button><div class="hint">Uses your BMP Hub Link. No other service needed.</div>`
+  :`<div class="hint">Paste your BMP Hub Link web app link and main key (from setupProxy). Stored on this device only.</div>
+  <label>Web app link<input id="nt_gu" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off"></label>
+  <label>Main key<input id="nt_gk" placeholder="paste key" autocomplete="off" autocapitalize="off"></label>
+  <button type="button" class="mini go" id="nt_gs" style="width:100%;margin-top:8px">Connect and turn on</button>`)+
+  `<div class="hint" id="nt_m"></div><details class="ntcf"><summary>Use a Cloudflare service instead</summary>
   <label>Service link<input id="nt_u" placeholder="https://bmp-push.yourname.workers.dev" autocomplete="off" autocapitalize="off"></label>
   <label>Key<input id="nt_k" placeholder="paste key" autocomplete="off" autocapitalize="off"></label>
-  <button type="button" class="mini" id="nt_save" style="width:100%;margin-top:8px">Connect</button><div class="hint" id="nt_m"></div>`
-  :`<div class="hint">${perm==='granted'?'On. Reminders arrive on this phone, even when the app is closed.':perm==='unsupported'?'This browser cannot receive notifications. Open BMP Hub from its Home Screen icon.':'Connected. Tap Turn on to allow notifications on this phone.'}</div>
-  ${perm==='granted'?'':'<button type="button" class="mini" id="nt_on" style="width:100%;margin-top:8px">Turn on</button>'}
-  <button type="button" class="mini" id="nt_test" style="width:100%;margin-top:8px">Send test notification</button>
-  <button type="button" class="mini" id="nt_off" style="width:100%;margin-top:8px">Disconnect</button><div class="hint" id="nt_m"></div>`)+`</div>`}
+  <button type="button" class="mini" id="nt_save" style="width:100%;margin-top:8px">Connect</button><div class="hint">Cloudflare sends only the backup, BAS and PAYG reminders, not Dues.</div></details></div>`;
+  return `<div class="card tl" id="ntc"><div class="pfh">Phone alerts${NT.g?'':' (Cloudflare)'}</div>
+  <div class="hint">${perm==='granted'?'On. Alerts arrive on this phone, even when the app is closed.':perm==='unsupported'?'This browser cannot receive notifications. Open BMP Hub from its Home Screen icon.':perm==='denied'?'Notifications are blocked. Allow them in iPhone Settings > Notifications > BMP Hub, then tap Turn on.':'Connected. Tap Turn on to allow alerts on this phone.'}</div>
+  ${NT.g?ntNextHtml()+`<details class="ntcf"><summary>What you get</summary><div class="hint">${ntWhat}</div></details>`:''}
+  ${perm==='granted'?'':'<button type="button" class="mini go" id="nt_on" style="width:100%;margin-top:8px">Turn on</button>'}
+  <div class="two2" style="margin-top:8px"><button type="button" class="mini" id="nt_test">Send test</button><button type="button" class="mini" id="nt_off">Turn off</button></div><div class="hint" id="nt_m"></div></div>`}
 if(!window.BMP_VIEW){(function(){const t0=toolsView;toolsView=function(){t0();try{if(tl==='dat'){$('tools').insertAdjacentHTML('beforeend',ntHtml());fit()}}catch(e){}};
-document.addEventListener('click',async e=>{const b=e.target.closest('#nt_save,#nt_on,#nt_test,#nt_off');if(!b)return;const m=$('nt_m'),say=t=>{if(m)m.textContent=t};
+document.addEventListener('click',async e=>{const b=e.target.closest('#nt_save,#nt_on,#nt_test,#nt_off,#nt_g,#nt_gs');if(!b)return;const m=$('nt_m'),say=t=>{if(m)m.textContent=t};
   try{if(b.id==='nt_off'){try{const s=await ntSub();if(s){await ntCall('/unsubscribe',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(x){}
       try{localStorage.removeItem(NTK)}catch(x){}NT=null;toolsView();return}
     if(b.id==='nt_save'){const u=($('nt_u').value||'').trim(),k=($('nt_k').value||'').trim();
       if(!/^https:\/\/[^\s]+$/.test(u)||k.length<16){say('Check the link (starts with https://) and the key.');return}
       say('Testing...');NT={u,k};await ntCall('/vapid');try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(x){}
       toolsView();return}
+    if(b.id==='nt_g'||b.id==='nt_gs'){let n={g:1};if(b.id==='nt_gs'){const u=($('nt_gu').value||'').trim(),k=($('nt_gk').value||'').trim();
+        if(!/^https:\/\/script\.google\.com\/\S+$/.test(u)||k.length<16){say('Check the link (starts with https://script.google.com) and the key.');return}n={g:1,u,k}}
+      say('Turning on...');NT=n;try{localStorage.setItem(NTK,JSON.stringify(NT))}catch(x){}
+      try{await ntOn()}catch(err){toolsView();const m2=$('nt_m');if(m2)m2.textContent='Could not turn on: '+((err&&err.message)||'unknown');return}
+      toolsView();const m3=$('nt_m');if(m3)m3.textContent='On. Tap Send test to check.';return}
     if(b.id==='nt_on'){say('Turning on...');await ntOn();toolsView();return}
-    if(b.id==='nt_test'){say('Sending...');const s=await ntSub();if(!s){say('Tap Turn on first.');return}const r=await ntCall('/test',{endpoint:s.endpoint});say(r.ok?'Sent. It should appear in a few seconds.':'Phone service refused it ('+r.status+')')}
+    if(b.id==='nt_test'){say('Sending...');const s=await ntSub();if(!s){say('Tap Turn on first.');return}const r=await ntCall('/test',{endpoint:s.endpoint});say(r.ok?'Sent. It should appear in a few seconds.':'Apple\'s push service refused it ('+r.status+'). Tap Turn off, then turn on again.')}
   }catch(err){NT=NT&&localStorage.getItem(NTK)?NT:null;say('Could not do that: '+((err&&err.message)||'unknown'))}
 },true)})();
 setTimeout(()=>ntSync(),7000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>ntSync(),3000)})}

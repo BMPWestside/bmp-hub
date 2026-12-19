@@ -10,6 +10,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
     return hit||(await net)||new Response('Offline',{status:503})}))});
 
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){try{d={body:e.data.text()}}catch(y){}}
-  e.waitUntil(self.registration.showNotification(d.title||'BMP Hub',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,data:{url:'./'}}))});
+  const nb=self.navigator,jobs=[self.registration.showNotification(d.title||'BMP Hub',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,data:{url:'./'}})];
+  try{if(typeof d.badge==='number'&&nb&&'setAppBadge' in nb)jobs.push((d.badge>0?nb.setAppBadge(d.badge):nb.clearAppBadge()).catch(()=>{}))}catch(x){}
+  e.waitUntil(Promise.all(jobs))});
 self.addEventListener('notificationclick',e=>{e.notification.close();
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow('./')}))});
