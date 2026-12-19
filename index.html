@@ -1101,7 +1101,7 @@ html body #home .qa button .ico{width:19px!important;height:19px!important}
 html body #home .qa button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ntl{margin-top:8px;font-size:13px;display:grid;gap:4px}.ntl>b{font-size:12px;color:var(--muted);font-weight:600}.ntl>div{display:flex;justify-content:space-between;gap:10px}.ntl>div span:first-child{color:var(--muted);white-space:nowrap}.ntl>div span:last-child{text-align:right}
 .ntcf{margin-top:8px}.ntcf summary{cursor:pointer;font-size:13px;color:var(--muted)}
-.ntgo{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:8px 10px;border-radius:10px;border:1px dashed var(--edge);background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}.ntgo .ico{width:18px;height:18px;flex:none}.ntgo span{flex:1}.ntgo b{color:var(--accent);font-weight:600}
+.ntgo{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:8px 10px;border-radius:10px;border:1px dashed var(--edge);background:transparent;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}.ntgo .ico{width:18px;height:18px;flex:none}.ntgo span{flex:1}.ntgo b{color:var(--accent);font-weight:600}
 </style>
 <script>try{if(JSON.parse(localStorage.getItem("lk")||"null").pin)document.documentElement.classList.add("locked")}catch(e){}</script>
 <style>
@@ -2503,6 +2503,7 @@ function billsHtml(){
   const open=BILLS.filter(x=>x.st==='open'),cnt=k=>open.filter(x=>x.k===k).length;
   const tab=(k,t)=>`<button type="button" class="seg${blTab===k?' on':''}" data-bt="${k}">${t}${cnt(k==='b'?'bill':k==='c'?'course':'doc')?`<span class="bdg">${cnt(k==='b'?'bill':k==='c'?'course':'doc')}</span>`:''}</button>`;
   let h=`<div class="card tl bls"><div class="segs three" id="blt" style="margin-bottom:0">${tab('b','Bills')}${tab('c','Courses')}${tab('d','Documents')}</div>`;
+  if(!window.BMP_VIEW&&(typeof NT==='undefined'||!NT||!NT.g))h+=`<button type="button" class="ntgo" data-ntgo="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Get a phone alert before each due date</span><b>Set up</b></button>`;
   if(blTab==='b'){
     const bl=open.filter(x=>x.k==='bill'),tot=bl.reduce((a,x)=>a+x.a,0),soon=bl.filter(x=>(n=>n!==null&&n<=7)(blLeft(x.due))).length;
     h+=`<div class="blst"><div><b>${bl.length}</b><span>unpaid bills</span></div><div><b class="gd">${fmt(tot)}</b><span>total to pay</span></div><div><b>${soon}</b><span>due in 7 days</span></div></div>`;
@@ -2521,7 +2522,6 @@ function billsHtml(){
     const k=blTab==='c'?'course':'doc',L=open.filter(x=>x.k===k).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
     h+=L.length?`<div style="margin-top:6px">`+L.map(blRow).join('')+`</div>`:`<div class="blmt">${k==='course'?'No courses due.':'No documents expiring.'} New Beakon emails appear here.</div>`;
   }
-  if(!window.BMP_VIEW&&(typeof NT==='undefined'||!NT||!NT.g))h+=`<button type="button" class="ntgo" data-ntgo="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Get a phone alert before each due date</span><b>Set up</b></button>`;
   return h+'</div>'}
 addEventListener('click',ev=>{const g=ev.target.closest&&ev.target.closest('[data-ntgo]');if(!g)return;tl='dat';WL=null;const t=document.querySelector('.tab[data-t=tools]');if(t)t.click();setTimeout(()=>{const c=$('ntc');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},120)});
 async function blWrite(key,due,st,nt){
