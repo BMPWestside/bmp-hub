@@ -3234,11 +3234,11 @@ async function pmFetch(force){if(window.BMP_VIEW)return;const f=pmPx();
   if(typeof gasOp==='function'&&typeof ntLink==='function'&&ntLink()){
     try{const d=await gasOp('goldPrice');if(d&&+d.p>0){pmSet(+d.p,'perthmint.com',d.hist);ok=true}else er='no price from BMP Hub Link'}catch(e){er=String(e&&e.message||e).slice(0,80)}}
   else er='BMP Hub Link not connected on this phone';
-  try{const s=await pmSpot();if(!ok)pmSet(s.p,'spot');ok=true;pmSpotHist(s.fx).then(()=>{if(pmFill()&&cf==='sal')render()})}catch(e){if(!ok)er+=(er?'; ':'')+String(e&&e.message||e).slice(0,60)}
+  try{const s=await pmSpot();if(!ok)pmSet(s.p,'spot');ok=true;await pmSpotHist(s.fx)}catch(e){if(!ok)er+=(er?'; ':'')+String(e&&e.message||e).slice(0,60)}
   try{if(ok&&!er)localStorage.removeItem('pmPxErr');else localStorage.setItem('pmPxErr',er)}catch(x){}
-  if(ok){pmFill();if(cf==='sal')render()}}
+  if(ok){pmFill(true);if(cf==='sal')render()}}
 /* give each deposit the price for its date once a price is known (kept with the deposit so it never moves) */
-function pmFill(){const g=pmG(),now=pmPx();let ch=false;g.tx.forEach(e=>{if(!e||e.x||+e.px>0||+e.q>0)return;const p=pmPxOn(e.d)||(now?now.p:null);if(p){e.px=p;ch=true}});if(ch)saveX();return ch}
+function pmFill(late){const g=pmG(),now=pmPx();let ch=false;g.tx.forEach(e=>{if(!e||e.x||+e.px>0||+e.q>0||e.d>todayK())return;const p=pmPxOn(e.d)||(late&&now?now.p:null);if(p){e.px=p;ch=true}});if(ch)saveX();return ch}
 function pmOcc(r,k){const[y,m,d]=String(r.from).split('-').map(Number);
   if(r.f==='m'){const mm=m-1+k,yy=y+Math.floor(mm/12),mo=mm%12,dim=new Date(yy,mo+1,0).getDate();return yy+'-'+pad2(mo+1)+'-'+pad2(Math.min(d,dim))}
   return iso(new Date(y,m-1,d+k*PMF[r.f][1]))}
