@@ -1031,6 +1031,33 @@ html body #earn .lpr{display:flex;gap:10px;align-items:center;padding:7px 2px;bo
 html body #earn .lpr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
 html body #earn .lpr b{white-space:nowrap}
 html body #earn .lpf{margin-top:6px;padding-top:6px;border-top:1px solid rgba(150,190,255,.3);font-size:13px;text-align:right}
+/* Perth Mint gold savings (Salary page) */
+html body #earn .lpdiv.pmdv{margin:10px 4px 8px}
+.top.tgc.one.pmt{margin-top:0!important}
+.pmt .tg.r1{grid-template-columns:auto 1fr auto!important;gap:10px!important}
+html body .pmt .tg.r1>span:first-child{color:#FFD21F!important;font-weight:700}
+html body .pmt .tg.r1>span:last-child b{color:#FFD21F!important;text-shadow:0 0 6px rgba(255,200,0,.45)!important}
+.pmb{display:flex;align-items:center;gap:6px;min-width:0}.pmb .tgb{flex:1;margin:0!important;height:7px}
+.pmb .tgb i{background:linear-gradient(90deg,#FFB300,#FFE14D)!important;box-shadow:0 0 6px rgba(255,200,0,.6)}
+.pmb small{font-size:10.5px;font-weight:700;color:#FFD21F;white-space:nowrap}
+html body #earn .pmc .lpr b{color:#FFD21F}
+html body #earn .pmhb{display:flex;gap:6px}
+html body #earn .pmr{cursor:pointer}html body #earn .pmr.on{background:rgba(255,200,0,.1);border-radius:8px}
+html body #earn .pmps{display:grid;gap:4px;margin-bottom:4px}
+html body #earn .pmp{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:5px 8px;border-radius:10px;background:rgba(255,200,0,.08);border:1px solid rgba(255,200,0,.22)}
+html body #earn .pmp .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #earn .pmp small{opacity:.7;white-space:nowrap}html body #earn .pmp.off{opacity:.55}
+html body #earn .pmp .lpx{padding:3px 8px}
+html body #earn .pmfm{margin:2px 0 8px;padding:8px;border-radius:12px;background:rgba(255,200,0,.07);border:1px solid rgba(255,200,0,.25)}
+html body #earn .pmfg{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+html body #earn .pmfg label{display:flex;flex-direction:column;gap:3px;font-size:11px;opacity:.9;min-width:0}
+html body #earn .pmfg label.pmw{grid-column:1/-1}
+html body #earn .pmfg input,html body #earn .pmfg select{height:36px;font-size:15px;padding:6px 10px;border-radius:10px}
+html body #earn .pmh{font-size:11.5px;opacity:.75;margin-top:6px}
+html body #earn .pmfb{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}html body #earn .pmfb .mini{padding:6px 16px}
+html body #earn .pmfb .pmdel{margin-right:auto;color:#ff8a98;border-color:rgba(255,120,140,.45)}
+html body #earn .pmfo .lpl{max-height:18vh}
+html body #earn .pmgl{background:none;border:0;padding:0;font:inherit;color:#FFD21F;text-decoration:underline;cursor:pointer}
 
 html body #rep .lrl{padding:10px 12px}
 html body #rep .lpr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:7px 2px;border-top:1px solid rgba(150,190,255,.15);font-size:13px}
@@ -2219,7 +2246,7 @@ function forecast(){const now=todayK(),cur=info(now).ym,t0=new Date(now+'T00:00'
   REM.forEach(r=>{if(r.d&&r.d>=now&&r.d<=ek)ev.push({d:r.d,t:r.n,a:0})});
   ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);let bal=est(),low=null;ev.forEach(x=>{bal+=x.a;x.b=bal;if(bal<0&&!low)low=x.d});return{ev,low,end:bal}}
 const wlBar=id=>{const V=window.BMP_VIEW,cur=WL||'bills';
-  const M=[['bills','Dues'],['sal','Salary'],['debt','Debts']].filter(x=>!(V&&(x[0]==='bills'||x[0]==='sal'))),R=[['ch','CHEP'],['dm','Data manager']];
+  const M=[['bills','Dues'],['sal','Salary'],['debt','Debts']].filter(x=>!(V&&(x[0]==='bills'||x[0]==='sal'))),R=[['ch','CHEP'],['dm','DM']];
   const mb=M.map(([k,n])=>{const c=k==='bills'&&typeof blOpenCount==='function'?blOpenCount():0;return `<button type="button" class="seg${cur===k?' on':''}" data-wl="${k}">${n}${c?`<span class="bdg">${c}</span>`:''}</button>`}).join('');
   const rb=R.map(([k,n])=>`<button type="button" class="seg${cur==='mgr'&&mgSub===k?' on':''}" data-wl="mgr" data-ms="${k}">${n}</button>`).join('');
   return `<div class="wlg" id="${id}" style="grid-template-columns:${M.length}fr ${R.length+.6}fr"><div class="wgc"><div class="wgl">Money</div><div class="segs wgs">${mb}</div></div><div class="wgc"><div class="wgl">Records</div><div class="segs wgs">${rb}</div></div></div>`};
@@ -2338,7 +2365,7 @@ function xMerge(L,R,lN){
   const NB=lN?L.bk:R.bk,OB=lN?R.bk:L.bk,bkDef=b=>!b||(!Object.keys(b).some(k=>k!=='adj'&&!xIsE(b[k]))&&!(+b.adj));
   const NS=lN?sl:sr,OS=lN?sr:sl;
   return{mf:lN?Object.assign({},R.mf||{},L.mf||{}):Object.assign({},L.mf||{},R.mf||{}),bk:bkDef(NB)?(OB||NB||{adj:0}):NB,rc,
-    st:Object.assign({},OS,NS,{tax:[...tm.values()],bas:Object.assign({},OS.bas||{},NS.bas||{}),cats:catMerge(sl.cats,sr.cats),chep:(Array.isArray(NS.chep)&&NS.chep.length)?NS.chep:((Array.isArray(OS.chep)&&OS.chep.length)?OS.chep:(NS.chep!=null?NS.chep:(OS.chep!=null?OS.chep:null))),rcx:dead})}}
+    st:Object.assign({},OS,NS,{tax:[...tm.values()],bas:Object.assign({},OS.bas||{},NS.bas||{}),cats:catMerge(sl.cats,sr.cats),...((sl.gold||sr.gold)?{gold:pmMerge(sl.gold,sr.gold)}:{}),chep:(Array.isArray(NS.chep)&&NS.chep.length)?NS.chep:((Array.isArray(OS.chep)&&OS.chep.length)?OS.chep:(NS.chep!=null?NS.chep:(OS.chep!=null?OS.chep:null))),rcx:dead})}}
 let xAgain=false;const nbk=r=>r&&(String(r.n||'').trim()||+r.amt||r.ask);
 async function xGet(){try{const g=await mcp.callTool('Google Sheets','get_values',{spreadsheetId:SID,range:XTAB+'!A1:A1'});const v=(g.payload.values||[])[0];return v&&v[0]?JSON.parse(v[0]):null}catch(e){if(e&&!e.code&&/Unable to parse range/i.test(String(e.message||'')))return null;throw e}}
 async function pullX(){if(!okTok())return;if(xBusy){xAgain=true;return}xBusy=true;
@@ -3142,8 +3169,73 @@ function salHtml(){const L=entries.filter(isSal).sort((a,b)=>a.d<b.d?-1:1),by={}
   const ys=Object.keys(by).sort().reverse();
   const rows=ys.map(y=>{const o=by[y];return `<div class="pft big"><span><b>FY${String(y).slice(2)}</b><small> Jul ${y-1} - Jun ${y} · ${o.c} pay${o.c===1?'':'s'}</small></span><b class="cg">${A(o.n)}</b></div><div class="pft"><span>Gross ${A(o.g)} · tax withheld ${A(o.g-o.n)}</span></div>`}).join('');
   return `<div class="card pf"><div class="pfh">Salary · paid to me after tax</div><div class="pft big"><span>Total so far</span><b class="cg">${A(n)}</b></div><div class="pft"><span>${L.length} pay${L.length===1?'':'s'} · gross ${A(g)} · tax withheld ${A(g-n)}</span></div></div>
-<div class="card pf"><div class="pfh">By financial year</div>${rows||'<div class="pfn">No salary logged yet.</div>'}</div>
-<div class="pfn">Your own salary only (not super or employee wages). After tax = gross salary less PAYG withholding, using your weekly gross and take-home in Tools › Setup.</div>`}
+<div class="card pf"><div class="pfh">By financial year</div>${rows||'<div class="pfn">No salary logged yet.</div>'}</div>`+goldHtml()}
+/* ===== Perth Mint: personal gold savings on Salary (ST.gold, synced in BMPData). Not in business totals, GST, reports or the wife's view ===== */
+let PM=false,PME=null,PMD=null;
+const PMF={o:['Once',0],w:['Weekly',7],f:['Fortnightly',14],m:['Monthly',0]};
+function pmG(){if(!ST.gold||typeof ST.gold!=='object')ST.gold={};const g=ST.gold;if(!Array.isArray(g.tx))g.tx=[];if(!Array.isArray(g.rc))g.rc=[];return g}
+function pmMerge(a,b){a=a&&typeof a==='object'?a:{};b=b&&typeof b==='object'?b:{};
+  const mg=(x,y)=>{const m=new Map();[...(Array.isArray(y)?y:[]),...(Array.isArray(x)?x:[])].forEach(o=>{if(!o||!o.id)return;const q=m.get(o.id);if(!q||(+o.at||0)>=(+q.at||0))m.set(o.id,o)});return[...m.values()]};
+  const ga=(+a.gat||0)>=(+b.gat||0)?a:b;return{goal:ga.goal==null?null:ga.goal,gat:+ga.gat||0,tx:mg(a.tx,b.tx),rc:mg(a.rc,b.rc)}}
+const pmId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pmGoal=()=>{const v=+pmG().goal;return v>0?v:10000};
+const pmTx=()=>pmG().tx.filter(e=>e&&!e.x);
+const pmAmt=n=>'A$'+Math.round(n).toLocaleString('en-AU');
+function pmOcc(r,k){const[y,m,d]=String(r.from).split('-').map(Number);
+  if(r.f==='m'){const mm=m-1+k,yy=y+Math.floor(mm/12),mo=mm%12,dim=new Date(yy,mo+1,0).getDate();return yy+'-'+pad2(mo+1)+'-'+pad2(Math.min(d,dim))}
+  return iso(new Date(y,m-1,d+k*PMF[r.f][1]))}
+function pmNext(r){const now=todayK();for(let k=0;k<5000;k++){const d=pmOcc(r,k);if(r.to&&d>r.to)return null;if(d>now)return d}return null}
+/* recurring plans add each buy on its date; the id is fixed per plan and date so two phones never double it */
+function pmRun(){const g=pmG(),now=todayK();let ch=false;const have=new Set(g.tx.map(e=>e&&e.id));
+  g.rc.forEach(r=>{if(!r||r.x||!r.from||!PMF[r.f]||r.f==='o')return;const end=r.to&&r.to<now?r.to:now;
+    for(let k=0;k<5000;k++){const d=pmOcc(r,k);if(d>end)break;const id=r.id+'@'+d;if(have.has(id))continue;g.tx.push({id,rid:r.id,d,a:+r.a||0,n:r.n||'',at:1});have.add(id);ch=true}});
+  if(ch)saveX();return ch}
+function goldHtml(){if(window.BMP_VIEW)return '';pmRun();const t=pmTx().reduce((s,e)=>s+(+e.a||0),0),pc=Math.round(t/pmGoal()*100);
+  return `<div class="lpdiv pmdv"></div><div class="card top tgc one pfm pmt"><div class="tg r1 lpb${PM?' lpon':''}" data-pm="tog" role="button" aria-expanded="${PM}"><span>Perth Mint</span><div class="pmb"><div class="tgb"><i style="width:${Math.min(100,Math.max(0,pc))}%"></i></div><small>${pc}%</small></div><span><b>${pmAmt(t)}</b></span></div></div>`+(PM?pmPanel():'')}
+function pmForm(){const D=PMD||{},g=pmG();let f='',h='',del='';
+  const inp=(k,ty,ph,ex)=>`<input data-pmf="${k}" type="${ty}" ${ty==='number'?'inputmode="decimal" step="0.01" min="0"':''} placeholder="${ph}" value="${esc(String(D[k]==null?'':D[k]))}"${ex||''}>`;
+  if(PME==='goal'){f=`<label class="pmw">Goal A$${inp('a','number','e.g. 10000')}</label>`;h='The bar shows your total toward this goal.'}
+  else if(String(PME).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===PME.slice(2));f=`<label>Amount A$${inp('a','number','0.00')}</label><label>Note${inp('n','text','e.g. GoldPass')}</label>`;h=r?PMF[r.f][0]+' from '+dAU(r.from,{day:'numeric',month:'short',year:'numeric'})+'. Changes apply to coming buys.':''}
+  else{const e=PME==='new'?null:g.tx.find(x=>x&&x.id===PME);
+    f=`<label>Date${inp('d','date','')}</label><label>Amount A$${inp('a','number','0.00')}</label><label>Note${inp('n','text','e.g. 1 oz bar')}</label>`;
+    if(PME==='new')f+=`<label>Repeat<select data-pmf="f">${Object.keys(PMF).map(k=>`<option value="${k}"${(D.f||'o')===k?' selected':''}>${PMF[k][0]}</option>`).join('')}</select></label>`;
+    if(e&&e.rid){const r=g.rc.find(x=>x&&x.id===e.rid);h='From your '+(r?PMF[r.f][0].toLowerCase():'recurring')+' plan. Changes here are for this buy only.'}
+    if(e)del=`<button type="button" class="lpx pmdel" data-pm="del">Delete</button>`}
+  return `<div class="pmfm"><div class="pmfg">${f}</div>${h?`<div class="pmh">${h}</div>`:''}<div class="pmfb">${del}<button type="button" class="lpx" data-pm="cancel">Cancel</button><button type="button" class="mini" data-pm="save">Save</button></div></div>`}
+function pmPanel(){const g=pmG(),L=pmTx().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0),now=todayK(),t=L.reduce((s,e)=>s+(+e.a||0),0);
+  const R=g.rc.filter(r=>r&&!r.x&&r.f!=='o'&&pmNext(r));
+  const plans=R.map(r=>{const nx=pmNext(r),on=!!nx;return `<div class="pmp${on?'':' off'}"><span class="n">↻ ${pmAmt(+r.a||0)} ${PMF[r.f][0].toLowerCase()}${r.n?' · '+esc(r.n):''}</span><small>${on?'next '+dAU(nx):'stopped'}</small>${on?`<button type="button" class="lpx" data-pm="pe" data-id="${esc(r.id)}">Edit</button><button type="button" class="lpx" data-pm="ps" data-id="${esc(r.id)}">Stop</button>`:''}</div>`}).join('');
+  const rows=L.map(e=>`<div class="lpr pmr${PME===e.id?' on':''}" role="button" data-pm="e" data-id="${esc(e.id)}"><span>${dAU(e.d,{day:'numeric',month:'short',year:'2-digit'})}</span><span class="n">${e.rid?'↻ ':''}${esc(e.n||'Gold')}</span><b>${fmt(+e.a||0)}</b></div>`).join('');
+  return `<div class="card lpc pmc${PME?' pmfo':''}"><div class="lph"><span>Perth Mint · gold savings</span><span class="pmhb"><button type="button" class="lpx" data-pm="add">+ Add</button><button type="button" class="lpx" data-pm="tog">Close</button></span></div>${PME?pmForm():''}${plans?`<div class="pmps">${plans}</div>`:''}<div class="lpl">${rows||'<div class="rn">No gold buys yet. Tap + Add.</div>'}</div><div class="lpf">${L.length} buy${L.length===1?'':'s'} · total <b>${fmt(t)}</b> · <button type="button" class="pmgl" data-pm="goal">goal ${pmAmt(pmGoal())}</button></div></div>`}
+function pmOpen(k){const g=pmG();PME=k;
+  if(k==='new')PMD={d:todayK(),a:'',n:'',f:'o'};
+  else if(k==='goal')PMD={a:g.goal>0?g.goal:''};
+  else if(String(k).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===k.slice(2));PMD=r?{a:r.a,n:r.n||''}:null;if(!r)PME=null}
+  else{const e=g.tx.find(x=>x&&x.id===k);PMD=e?{d:e.d,a:e.a,n:e.n||''}:null;if(!e)PME=null}}
+function pmSave(){const g=pmG(),D=PMD||{},a=Math.round((parseFloat(D.a)||0)*100)/100,now=Date.now();
+  const bad=m=>{const x=$('earn').querySelector('.pmh');if(x)x.textContent=m;else{const f=$('earn').querySelector('.pmfg');if(f)f.insertAdjacentHTML('afterend','<div class="pmh">'+m+'</div>')}};
+  if(PME==='goal'){if(!(a>0))return bad('Type a goal above A$0.');g.goal=a;g.gat=now}
+  else{if(!(a>0))return bad('Type an amount above A$0.');const n=String(D.n||'').replace(/\s+/g,' ').trim().slice(0,60);
+    if(String(PME).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===PME.slice(2));if(r){r.a=a;r.n=n;r.at=now}}
+    else{const d=String(D.d||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return bad('Pick a date.');
+      if(PME==='new'){const f=PMF[D.f]?D.f:'o';if(f==='o')g.tx.push({id:pmId(),d,a,n,at:now});else g.rc.push({id:pmId(),f,from:d,a,n,at:now})}
+      else{const e=g.tx.find(x=>x&&x.id===PME);if(e){e.d=d;e.a=a;e.n=n;e.at=now}}}}
+  PME=null;PMD=null;saveX();pmRun();render()}
+$('earn').addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.pmf;if(k&&PMD)PMD[k]=ev.target.value});
+$('earn').addEventListener('change',ev=>{const k=ev.target.dataset&&ev.target.dataset.pmf;if(k&&PMD)PMD[k]=ev.target.value});
+$('earn').addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pm]');if(!b)return;const k=b.dataset.pm,id=b.dataset.id,g=pmG();
+  if(k==='tog'){PM=!PM;PME=null;PMD=null}
+  else if(k==='add')pmOpen('new');
+  else if(k==='goal')pmOpen('goal');
+  else if(k==='e')pmOpen(PME===id?null:id);
+  else if(k==='pe')pmOpen('p:'+id);
+  else if(k==='cancel'){PME=null;PMD=null}
+  else if(k==='save'){pmSave();return}
+  else if(k==='del'){const e=g.tx.find(x=>x&&x.id===PME);if(!e||!confirm('Delete this gold buy of '+fmt(+e.a||0)+'?'))return;e.x=1;e.at=Date.now();PME=null;PMD=null;saveX()}
+  else if(k==='ps'){const r=g.rc.find(x=>x&&x.id===id);if(!r||!confirm('Stop this '+PMF[r.f][0].toLowerCase()+' plan? Buys already added stay.'))return;r.to=todayK();r.at=Date.now();if(PME==='p:'+id){PME=null;PMD=null}saveX()}
+  else return;
+  render();
+  if(PM){const c=$('earn').querySelector(PME?'.pmfm':'.pmc');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});if(PME&&k!=='e'){const f=$('earn').querySelector('.pmfm input');if(f&&k!=='pe')try{f.focus({preventScroll:true})}catch(x){}}}});
 /* ===== Accounts tab (internal id 'wallet'): Money = Bills, Salary, Debts; Records = CHEP, Data manager + Cashflow trend + floating + button ===== */
 function goWallet(sub){WL=sub;WLS=sub;const t=document.querySelector('.tab[data-t=wallet]');
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
