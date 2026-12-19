@@ -1032,6 +1032,18 @@ html body #earn .lpr{display:flex;gap:10px;align-items:center;padding:7px 2px;bo
 html body #earn .lpr .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
 html body #earn .lpr b{white-space:nowrap}
 html body #earn .lpf{margin-top:6px;padding-top:6px;border-top:1px solid rgba(150,190,255,.3);font-size:13px;text-align:right}
+/* compact Salary and By financial year cards */
+html body #earn .card.pf.salc{padding:7px 14px!important;gap:0!important}
+html body #earn .salc .pfh{font-size:10.5px!important;margin:0 0 2px!important}
+html body #earn .salc .slr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:3px 0;font-size:13px}
+html body #earn .salc .slr+.slr{border-top:1px solid rgba(160,175,255,.18)}
+html body #earn .salc .slr>span{color:#fff;white-space:nowrap}html body #earn .salc .slr .sly{color:#ffd76a;font-size:14px;margin-right:2px}
+html body #earn .salc .slr small{font-size:11px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #earn .salc .slr>b{font-size:14.5px;white-space:nowrap}
+html body #earn .salc .slt{grid-template-columns:1fr auto;padding:0}html body #earn .salc .slt>span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+html body #earn .salc .slt>b{font-size:16px}
+html body #earn .salc .sls{font-size:11.5px;color:var(--muted);padding-top:1px}
+html body #earn .salc+.salc{margin-top:6px}
 /* Perth Mint gold tile (Salary page) */
 html body #earn .lpdiv.pmdv{margin:10px 4px 8px}
 html body #earn .pmtile{position:relative;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;align-items:center;gap:2px 8px;padding:12px 16px;border-radius:22px;cursor:pointer;
@@ -3177,10 +3189,10 @@ document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest||!t.close
 
 function salHtml(){const L=entries.filter(isSal).sort((a,b)=>a.d<b.d?-1:1),by={};let g=0,n=0;
   L.forEach(e=>{const y=fyOf(e.d.slice(0,7)),o=by[y]||(by[y]={g:0,n:0,c:0});const net=netOf(e.x);o.g+=e.x;o.n+=net;o.c++;g+=e.x;n+=net});
-  const ys=Object.keys(by).sort().reverse();
-  const rows=ys.map(y=>{const o=by[y];return `<div class="pft big"><span><b>FY${String(y).slice(2)}</b><small> Jul ${y-1} - Jun ${y} · ${o.c} pay${o.c===1?'':'s'}</small></span><b class="cg">${A(o.n)}</b></div><div class="pft"><span>Gross ${A(o.g)} · tax withheld ${A(o.g-o.n)}</span></div>`}).join('');
-  return `<div class="card pf"><div class="pfh">Salary · paid to me after tax</div><div class="pft big"><span>Total so far</span><b class="cg">${A(n)}</b></div><div class="pft"><span>${L.length} pay${L.length===1?'':'s'} · gross ${A(g)} · tax withheld ${A(g-n)}</span></div></div>
-<div class="card pf"><div class="pfh">By financial year</div>${rows||'<div class="pfn">No salary logged yet.</div>'}</div>`+goldHtml()}
+  const k0=v=>'A$'+Math.round(v).toLocaleString('en-AU');
+  const rows=Object.keys(by).sort().reverse().map(y=>{const o=by[y];return `<div class="slr"><span><b class="sly">FY${String(y).slice(2)}</b> ${o.c} pay${o.c===1?'':'s'}</span><small>gross ${k0(o.g)} · tax ${k0(o.g-o.n)}</small><b class="cg">${A(o.n)}</b></div>`}).join('');
+  return `<div class="card pf salc"><div class="slr slt"><span>Salary · after tax</span><b class="cg">${A(n)}</b></div><div class="sls">${L.length} pay${L.length===1?'':'s'} · gross ${k0(g)} · tax withheld ${k0(g-n)}</div></div>
+<div class="card pf salc"><div class="pfh">By financial year</div>${rows||'<div class="sls">No salary logged yet.</div>'}</div>`+goldHtml()}
 /* ===== Perth Mint: personal gold savings on Salary (ST.gold, synced in BMPData). Not in business totals, GST, reports or the wife's view =====
    You enter only the money deposited. Each deposit buys gold at the Perth Mint price for its date
    (the price BMP Hub Link records each day from perthmint.com, or the newest price when that day has none).
@@ -3231,7 +3243,7 @@ function goldHtml(){if(window.BMP_VIEW)return '';pmRun();setTimeout(()=>pmFetch(
   const pr=S.px?`${'A$'+(pmU()==='g'?(S.px.p/OZG).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(S.px.p).toLocaleString('en-AU'))}<small>/${pmU()}</small>`:'<small>waiting</small>';
   return `<div class="lpdiv pmdv"></div><div class="pmtile${PM?' on':''}" data-pm="tog" role="button" aria-expanded="${PM}" aria-label="Perth Mint gold savings">
 <div class="pmq">${S.oz>0?pmQs(S.oz):'0 '+pmU()}</div><div class="pmp1">${PMBAR}<b>${pr}</b></div>
-<div class="pmlg"><i><img alt="Perth Mint" src="${PMLOGO}" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(PMI))"></i><span>PERTH MINT</span></div>
+<div class="pmlg"><i><img alt="Perth Mint" src="${PMLOGO}" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(PMI))"></i></div>
 <div class="pmiv"><span>INVESTED</span><b>${pmAmt(S.inv)}</b></div><div class="pmvl"><span>VALUE</span><b class="${S.val==null?'':up?'cg':'cr'}">${S.val==null?'–':pmAmt(S.val)}</b></div></div>`+(PM?pmPanel():'')}
 function pmForm(){const D=PMD||{},g=pmG();let f='',h='',del='';
   const inp=(k,ty,ph)=>`<input data-pmf="${k}" type="${ty}" ${ty==='number'?'inputmode="decimal" step="any" min="0"':''} placeholder="${ph}" value="${esc(String(D[k]==null?'':D[k]))}">`;
@@ -3239,19 +3251,15 @@ function pmForm(){const D=PMD||{},g=pmG();let f='',h='',del='';
   else{const e=PME==='new'?null:g.tx.find(x=>x&&x.id===PME);
     f=`<label>Date${inp('d','date','')}</label><label>Deposit A$${inp('a','number','0.00')}</label><label>Note${inp('n','text','e.g. GoldPass')}</label>`;
     f+=PME==='new'?`<label>Repeat<select data-pmf="f">${Object.keys(PMF).map(k=>`<option value="${k}"${(D.f||'o')===k?' selected':''}>${PMF[k][0]}</option>`).join('')}</select></label>`:'<label></label>';
-    if(e&&+e.px>0)h=`Bought ${pmQs(pmOz(e))} at ${'A$'+Math.round(+e.px).toLocaleString('en-AU')}/oz.`+(e.rid?' From your plan; changes here are for this deposit only.':'');
-    else if(e)h='Waiting for the Perth Mint price for this date.';
-    else h='BMP Hub works out the gold from the Perth Mint price for this date.';
+    if(e&&e.rid)h='From your plan; changes here are for this deposit only.';
     if(e)del=`<button type="button" class="lpx pmdel" data-pm="del">Delete</button>`}
   return `<div class="pmfm"><div class="pmfg">${f}</div>${h?`<div class="pmh">${h}</div>`:''}<div class="pmfb">${del}<button type="button" class="lpx" data-pm="cancel">Cancel</button><button type="button" class="mini" data-pm="save">Save</button></div></div>`}
 function pmPanel(){const g=pmG(),S=pmSum(),L=S.L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   const R=g.rc.filter(r=>r&&!r.x&&r.f!=='o'&&pmNext(r));
   const plans=R.map(r=>`<div class="pmpl"><span class="n">↻ ${pmAmt(+r.a||0)} ${PMF[r.f][0].toLowerCase()}${r.n?' · '+esc(r.n):''}</span><small>next ${dAU(pmNext(r))}</small><button type="button" class="lpx" data-pm="pe" data-id="${esc(r.id)}">Edit</button><button type="button" class="lpx" data-pm="ps" data-id="${esc(r.id)}">Stop</button></div>`).join('');
   const rows=L.map(e=>{const q=pmOz(e);return `<div class="lpr pmr${PME===e.id?' on':''}" role="button" data-pm="e" data-id="${esc(e.id)}"><span>${dAU(e.d,{day:'numeric',month:'short',year:'2-digit'})}</span><span class="n">${e.rid?'↻ ':''}${esc(e.n||'Deposit')} · ${q==null?'price pending':pmQs(q)}</span><b>${fmt(+e.a||0)}</b></div>`}).join('');
-  let er=null;try{er=localStorage.getItem('pmPxErr')}catch(e){}
-  const pt=S.px?`Price ${new Date(S.px.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} from perthmint.com`:er?'No gold price yet: '+esc(String(er)):'Gold price comes from perthmint.com through BMP Hub Link';
   const gain=S.val==null?'':` · ${S.val>=S.inv?'up':'down'} <b class="${S.val>=S.inv?'cg':'cr'}">${fmt(Math.abs(S.val-S.inv))}</b>`;
-  return `<div class="card lpc pmc${PME?' pmfo':''}"><div class="lph"><span>Perth Mint · deposits</span><span class="pmhb"><button type="button" class="lpx" data-pm="add">+ Add</button><button type="button" class="lpx" data-pm="unit">${pmU()==='g'?'Show oz':'Show g'}</button><button type="button" class="lpx" data-pm="tog">Close</button></span></div>${PME?pmForm():''}${plans?`<div class="pmps">${plans}</div>`:''}<div class="lpl">${rows||'<div class="rn">No deposits yet. Tap + Add.</div>'}</div><div class="lpf">${L.length} deposit${L.length===1?'':'s'} · invested <b>${fmt(S.inv)}</b>${gain}<div class="pmpt">${pt}</div></div></div>`}
+  return `<div class="card lpc pmc${PME?' pmfo':''}"><div class="lph"><span>Perth Mint · deposits</span><span class="pmhb"><button type="button" class="lpx" data-pm="add">+ Add</button><button type="button" class="lpx" data-pm="unit">${pmU()==='g'?'Show oz':'Show g'}</button><button type="button" class="lpx" data-pm="tog">Close</button></span></div>${PME?pmForm():''}${plans?`<div class="pmps">${plans}</div>`:''}<div class="lpl">${rows||'<div class="rn">No deposits yet. Tap + Add.</div>'}</div><div class="lpf">${L.length} deposit${L.length===1?'':'s'} · invested <b>${fmt(S.inv)}</b>${gain}</div></div>`}
 function pmOpen(k){const g=pmG();PME=k;
   if(k==='new')PMD={d:todayK(),a:'',n:'',f:'o'};
   else if(String(k).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===k.slice(2));PMD=r?{a:r.a,n:r.n||''}:null;if(!r)PME=null}
@@ -3293,7 +3301,7 @@ document.querySelectorAll('.tab').forEach(b=>{
 document.addEventListener('click',ev=>{const w=ev.target.closest&&ev.target.closest('[data-wl]');if(w){if(w.dataset.ms){mgSub=w.dataset.ms;chMode='view'}goWallet(w.dataset.wl)}});
 $('earn').addEventListener('click',ev=>{const t=ev.target.closest('[data-tm]');if(t&&cf==='trend'){tm=t.dataset.tm;render()}});
 let FABP={t:'home',w:null};
-function fabVis(){const f=$('fab');if(!f)return;const o=$('form').classList.contains('on');f.style.display='flex';f.classList.toggle('x',o);f.setAttribute('aria-label',o?'Close':'Add entry')}
+function fabVis(){const f=$('fab');if(!f)return;const o=$('form').classList.contains('on'),t=document.querySelector('.tab.on'),tt=t&&t.dataset.t;f.style.display=!o&&(tt==='wallet'||tt==='tools')?'none':'flex';f.classList.toggle('x',o);f.setAttribute('aria-label',o?'Close':'Add entry')}
 function fabPos(){const f=$('fab'),n=document.querySelector('.card.tabs'),w=document.querySelector('.wrap');if(!f||!n)return;let b=24;if(matchMedia('(min-width:900px) and (min-height:520px)').matches)b=24;else if(matchMedia('(max-width:899px)').matches&&w){b=Math.round((parseFloat(getComputedStyle(w).bottom)||0)+n.offsetHeight+16)}else{const r=n.getBoundingClientRect();b=Math.max(24,Math.round(innerHeight-r.top+16))}const v=b+'px';if(f.style.bottom!==v)f.style.bottom=v}
 $('fab').onclick=()=>{if($('form').classList.contains('on')){if(FABP.w)goWallet(FABP.w);else showTab(FABP.t||'home');return}
   const t=document.querySelector('.tab.on');FABP={t:t?t.dataset.t:'home',w:t&&t.dataset.t==='wallet'?WL:null};if(FABP.t==='form')FABP.t='home';showTab('form')};
