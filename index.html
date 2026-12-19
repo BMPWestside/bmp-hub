@@ -1039,11 +1039,13 @@ html body #earn .pmtile{position:relative;display:grid;grid-template-columns:1fr
 html body #earn .pmtile.on{box-shadow:0 0 0 2px rgba(226,184,87,.45),0 6px 18px rgba(0,0,0,.28)}
 html body #earn .pmq{grid-column:1;grid-row:1;font-size:19px;font-weight:800;color:#fff;white-space:nowrap}
 html body #earn .pmp1{grid-column:2/4;grid-row:1;justify-self:end;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-html body #earn .pmp1 span{font-size:13px;font-weight:800;color:#fff;letter-spacing:.02em}
+html body #earn .pmp1 .pmbar{width:30px;height:18px;align-self:center;filter:drop-shadow(0 0 4px rgba(226,184,87,.55))}
 html body #earn .pmp1 b{font-size:19px;font-weight:800;color:#fff}html body #earn .pmp1 small,html body #earn .pmq small{font-size:11px;opacity:.75;font-weight:700;margin-left:1px}
 html body #earn .pmlg{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0}
 html body #earn .pmlg i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e2b857 55%,#b88a2a);box-shadow:0 0 10px rgba(226,184,87,.5)}
 html body #earn .pmlg svg{width:34px;height:34px}
+html body #earn .pmlg i:has(img){background:#fff;overflow:hidden}html body #earn .pmlg img{width:40px;height:40px;object-fit:contain;display:block}
+html body #earn .pmpt{font-size:11px;opacity:.65;margin-top:3px}
 html body #earn .pmlg span{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:#e2b857;white-space:nowrap}
 html body #earn .pmiv,html body #earn .pmvl{grid-row:3;display:flex;flex-direction:column;gap:1px;min-width:0}
 html body #earn .pmiv{grid-column:1}html body #earn .pmvl{grid-column:3;align-items:flex-end}
@@ -3179,100 +3181,101 @@ function salHtml(){const L=entries.filter(isSal).sort((a,b)=>a.d<b.d?-1:1),by={}
   return `<div class="card pf"><div class="pfh">Salary · paid to me after tax</div><div class="pft big"><span>Total so far</span><b class="cg">${A(n)}</b></div><div class="pft"><span>${L.length} pay${L.length===1?'':'s'} · gross ${A(g)} · tax withheld ${A(g-n)}</span></div></div>
 <div class="card pf"><div class="pfh">By financial year</div>${rows||'<div class="pfn">No salary logged yet.</div>'}</div>`+goldHtml()}
 /* ===== Perth Mint: personal gold savings on Salary (ST.gold, synced in BMPData). Not in business totals, GST, reports or the wife's view =====
-   Tile: gold held (top left), gold price (top right), invested (bottom left), value now (bottom right).
-   Price: read by the BMP Hub Link script from perthmint.com every 15 minutes while the page is open; you can also type a price. */
+   You enter only the money deposited. Each deposit buys gold at the Perth Mint price for its date
+   (the price BMP Hub Link records each day from perthmint.com, or the newest price when that day has none).
+   Tile: gold bought (top left), gold price now (top right), invested (bottom left), value now (bottom right). */
 let PM=false,PME=null,PMD=null,PMQ=0;
 const PMF={o:['Once',0],w:['Weekly',7],f:['Fortnightly',14],m:['Monthly',0]},OZG=31.1034768;
+const PMLOGO='https://www.google.com/s2/favicons?domain=perthmint.com&sz=128';
 function pmG(){if(!ST.gold||typeof ST.gold!=='object')ST.gold={};const g=ST.gold;if(!Array.isArray(g.tx))g.tx=[];if(!Array.isArray(g.rc))g.rc=[];return g}
 function pmMerge(a,b){a=a&&typeof a==='object'?a:{};b=b&&typeof b==='object'?b:{};
   const mg=(x,y)=>{const m=new Map();[...(Array.isArray(y)?y:[]),...(Array.isArray(x)?x:[])].forEach(o=>{if(!o||!o.id)return;const q=m.get(o.id);if(!q||(+o.at||0)>=(+q.at||0))m.set(o.id,o)});return[...m.values()]};
-  const ga=(+a.gat||0)>=(+b.gat||0)?a:b,ua=(+a.uat||0)>=(+b.uat||0)?a:b,ma=(+((a.mp||{}).at)||0)>=(+((b.mp||{}).at)||0)?a:b;
-  const o={goal:ga.goal==null?null:ga.goal,gat:+ga.gat||0,tx:mg(a.tx,b.tx),rc:mg(a.rc,b.rc)};if(ua.u){o.u=ua.u;o.uat=+ua.uat||0}if(ma.mp)o.mp=ma.mp;return o}
+  const ga=(+a.gat||0)>=(+b.gat||0)?a:b,ua=(+a.uat||0)>=(+b.uat||0)?a:b;
+  const o={goal:ga.goal==null?null:ga.goal,gat:+ga.gat||0,tx:mg(a.tx,b.tx),rc:mg(a.rc,b.rc)};if(ua.u){o.u=ua.u;o.uat=+ua.uat||0}return o}
 const pmId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pmTx=()=>pmG().tx.filter(e=>e&&!e.x);
 const pmAmt=n=>'A$'+Math.round(n).toLocaleString('en-AU');
 const pmU=()=>pmG().u==='g'?'g':'oz';
-/* quantities are kept in troy ounces; shown in oz or grams */
-const pmQs=oz=>pmU()==='g'?(oz*OZG).toLocaleString('en-AU',{maximumFractionDigits:2})+' g':oz.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:4})+' oz';
-const pmIn=oz=>oz==null||oz===''?'':String(+(pmU()==='g'?(+oz*OZG).toFixed(3):(+oz).toFixed(4)));
-const pmToOz=v=>{const n=parseFloat(v);if(!(n>0))return null;return pmU()==='g'?n/OZG:n};
-/* price per troy ounce in A$: newest of the fetched price (this phone) and a price you typed (synced) */
-function pmPx(){let f=null;try{f=JSON.parse(localStorage.getItem('pmPx')||'null')}catch(e){}const m=pmG().mp;
-  const c=[f&&+f.p>0?{p:+f.p,at:+f.at||0,s:f.s||'perthmint.com'}:null,m&&+m.p>0?{p:+m.p,at:+m.at||0,s:'typed by you'}:null].filter(Boolean).sort((a,b)=>b.at-a.at);return c[0]||null}
+const pmQs=oz=>pmU()==='g'?(oz*OZG).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})+' g':oz.toLocaleString('en-AU',{minimumFractionDigits:4,maximumFractionDigits:4})+' oz';
+const pmJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+/* gold price per troy ounce in A$, as read by BMP Hub Link from perthmint.com (this phone keeps the last one) */
+function pmPx(){const f=pmJ('pmPx',null);return f&&+f.p>0?{p:+f.p,at:+f.at||0,s:f.s||'perthmint.com'}:null}
+/* price for a date: the day's recorded price, else the nearest earlier day within 10 days, else null */
+function pmPxOn(d){const H=pmJ('pmPxH',{});if(+H[d]>0)return +H[d];const ks=Object.keys(H).filter(k=>k<=d&&+H[k]>0).sort();const k=ks[ks.length-1];
+  if(k&&(new Date(d+'T00:00')-new Date(k+'T00:00'))/864e5<=10)return +H[k];return null}
 async function pmFetch(force){if(window.BMP_VIEW||typeof gasOp!=='function'||typeof ntLink!=='function'||!ntLink())return;const f=pmPx();
-  if(!force&&(PMQ&&Date.now()-PMQ<60000||(f&&f.s!=='typed by you'&&Date.now()-f.at<15*60000)))return;PMQ=Date.now();
-  try{const d=await gasOp('goldPrice');if(d&&+d.p>0){localStorage.setItem('pmPx',JSON.stringify({p:+d.p,at:Date.now(),s:'perthmint.com · '+(d.kind||'price')}));if(cf==='sal')render()}}
-  catch(e){try{localStorage.setItem('pmPxErr',String(e&&e.message||e).slice(0,80))}catch(x){}}}
+  if(!force&&(PMQ&&Date.now()-PMQ<60000||(f&&Date.now()-f.at<15*60000)))return;PMQ=Date.now();
+  try{const d=await gasOp('goldPrice');if(d&&+d.p>0){localStorage.setItem('pmPx',JSON.stringify({p:+d.p,at:Date.now(),s:'perthmint.com'}));
+      const H=Object.assign(pmJ('pmPxH',{}),d.hist&&typeof d.hist==='object'?d.hist:{});H[todayK()]=+d.p;localStorage.setItem('pmPxH',JSON.stringify(H));
+      localStorage.removeItem('pmPxErr');pmFill();if(cf==='sal')render()}}
+  catch(e){try{localStorage.setItem('pmPxErr',String(e&&e.message||e).slice(0,80))}catch(x){}if(cf==='sal'&&PM)render()}}
+/* give each deposit the price for its date once a price is known (kept with the deposit so it never moves) */
+function pmFill(){const g=pmG(),now=pmPx();let ch=false;g.tx.forEach(e=>{if(!e||e.x||+e.px>0||+e.q>0)return;const p=pmPxOn(e.d)||(now?now.p:null);if(p){e.px=p;ch=true}});if(ch)saveX();return ch}
 function pmOcc(r,k){const[y,m,d]=String(r.from).split('-').map(Number);
   if(r.f==='m'){const mm=m-1+k,yy=y+Math.floor(mm/12),mo=mm%12,dim=new Date(yy,mo+1,0).getDate();return yy+'-'+pad2(mo+1)+'-'+pad2(Math.min(d,dim))}
   return iso(new Date(y,m-1,d+k*PMF[r.f][1]))}
 function pmNext(r){const now=todayK();for(let k=0;k<5000;k++){const d=pmOcc(r,k);if(r.to&&d>r.to)return null;if(d>now)return d}return null}
-/* recurring plans add each buy on its date; the id is fixed per plan and date so two phones never double it */
+/* recurring plans add each deposit on its date; the id is fixed per plan and date so two phones never double it */
 function pmRun(){const g=pmG(),now=todayK();let ch=false;const have=new Set(g.tx.map(e=>e&&e.id));
   g.rc.forEach(r=>{if(!r||r.x||!r.from||!PMF[r.f]||r.f==='o')return;const end=r.to&&r.to<now?r.to:now;
     for(let k=0;k<5000;k++){const d=pmOcc(r,k);if(d>end)break;const id=r.id+'@'+d;if(have.has(id))continue;g.tx.push({id,rid:r.id,d,a:+r.a||0,n:r.n||'',at:1});have.add(id);ch=true}});
-  if(ch)saveX();return ch}
-/* totals: a buy without its ounces is counted at today's price (shown with ≈) */
-function pmSum(){const px=pmPx(),L=pmTx();let inv=0,oz=0,est=false;
-  L.forEach(e=>{const a=+e.a||0;inv+=a;if(+e.q>0)oz+=+e.q;else if(px){oz+=a/px.p;est=true}else est=true});
-  return{L,inv,oz,est,px,val:px?oz*px.p:null}}
-const PMI='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 40h16l-3-9H17zM34 40h16l-3-9H37zM24 29h16l-3-9H27z" fill="#fff8e1" stroke="#7a5a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 44h40" stroke="#7a5a12" stroke-width="2" stroke-linecap="round"/></svg>';
+  if(ch)saveX();pmFill();return ch}
+const pmOz=e=>+e.q>0?+e.q:+e.px>0?(+e.a||0)/+e.px:null;
+function pmSum(){const px=pmPx(),L=pmTx();let inv=0,oz=0,wait=0;L.forEach(e=>{inv+=+e.a||0;const q=pmOz(e);if(q==null)wait++;else oz+=q});
+  return{L,inv,oz,wait,px,val:px&&!wait?oz*px.p:px?oz*px.p+L.filter(e=>pmOz(e)==null).reduce((s,e)=>s+(+e.a||0),0):null}}
+const PMBAR='<svg class="pmbar" viewBox="0 0 40 24" aria-hidden="true"><defs><linearGradient id="pmbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#e2b857"/><stop offset="1" stop-color="#a8781c"/></linearGradient></defs><path d="M8 3h24l6 18H2z" fill="url(#pmbg)" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 6h18l3.5 11h-25z" fill="none" stroke="#fff4cf" stroke-opacity=".7" stroke-width="1"/></svg>';
+window.PMI='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 40h16l-3-9H17zM34 40h16l-3-9H37zM24 29h16l-3-9H27z" fill="#fff8e1" stroke="#7a5a12" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 44h40" stroke="#7a5a12" stroke-width="2" stroke-linecap="round"/></svg>';
+const PMI=window.PMI;
 function goldHtml(){if(window.BMP_VIEW)return '';pmRun();setTimeout(()=>pmFetch(false),50);const S=pmSum(),up=S.val!=null&&S.val>=S.inv;
-  const pr=S.px?`${'A$'+(pmU()==='g'?(S.px.p/OZG).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(S.px.p).toLocaleString('en-AU'))}<small>/${pmU()}</small>`:'<small>Set price</small>';
+  const pr=S.px?`${'A$'+(pmU()==='g'?(S.px.p/OZG).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(S.px.p).toLocaleString('en-AU'))}<small>/${pmU()}</small>`:'<small>waiting</small>';
   return `<div class="lpdiv pmdv"></div><div class="pmtile${PM?' on':''}" data-pm="tog" role="button" aria-expanded="${PM}" aria-label="Perth Mint gold savings">
-<div class="pmq">${S.oz>0?(S.est?'≈ ':'')+pmQs(S.oz):'0 '+pmU()}</div><div class="pmp1"><span>GOLD</span><b>${pr}</b></div>
-<div class="pmlg"><i>${PMI}</i><span>PERTH MINT</span></div>
-<div class="pmiv"><span>INVESTED</span><b>${pmAmt(S.inv)}</b></div><div class="pmvl"><span>VALUE</span><b class="${S.val==null?'':up?'cg':'cr'}">${S.val==null?'–':(S.est?'≈ ':'')+pmAmt(S.val)}</b></div></div>`+(PM?pmPanel():'')}
+<div class="pmq">${S.oz>0?pmQs(S.oz):'0 '+pmU()}</div><div class="pmp1">${PMBAR}<b>${pr}</b></div>
+<div class="pmlg"><i><img alt="Perth Mint" src="${PMLOGO}" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(PMI))"></i><span>PERTH MINT</span></div>
+<div class="pmiv"><span>INVESTED</span><b>${pmAmt(S.inv)}</b></div><div class="pmvl"><span>VALUE</span><b class="${S.val==null?'':up?'cg':'cr'}">${S.val==null?'–':pmAmt(S.val)}</b></div></div>`+(PM?pmPanel():'')}
 function pmForm(){const D=PMD||{},g=pmG();let f='',h='',del='';
-  const inp=(k,ty,ph,ex)=>`<input data-pmf="${k}" type="${ty}" ${ty==='number'?'inputmode="decimal" step="any" min="0"':''} placeholder="${ph}" value="${esc(String(D[k]==null?'':D[k]))}"${ex||''}>`;
-  if(PME==='set'){const px=pmPx();
-    f=`<label>Gold price A$ per ${pmU()}${inp('p','number',px?String(pmU()==='g'?(px.p/OZG).toFixed(2):px.p.toFixed(2)):'e.g. 5500')}</label><label>Show gold in<select data-pmf="u"><option value="oz"${(D.u||pmU())==='oz'?' selected':''}>Ounces (oz)</option><option value="g"${(D.u||pmU())==='g'?' selected':''}>Grams (g)</option></select></label>`;
-    let er='';try{er=localStorage.getItem('pmPxErr')||''}catch(e){}
-    h=(px?'Price from '+esc(px.s)+', '+new Date(px.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'. ':'')+'BMP Hub reads it from perthmint.com through BMP Hub Link. Type a price only to override it.'+(er?' Last try: '+esc(er)+'.':'');
-    del=`<button type="button" class="lpx" data-pm="rf">Refresh price</button>`}
-  else if(String(PME).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===PME.slice(2));f=`<label>Amount A$${inp('a','number','0.00')}</label><label>Note${inp('n','text','e.g. GoldPass')}</label>`;h=r?PMF[r.f][0]+' from '+dAU(r.from,{day:'numeric',month:'short',year:'numeric'})+'. Changes apply to coming buys. Add the '+pmU()+' to each buy when you know it.':''}
+  const inp=(k,ty,ph)=>`<input data-pmf="${k}" type="${ty}" ${ty==='number'?'inputmode="decimal" step="any" min="0"':''} placeholder="${ph}" value="${esc(String(D[k]==null?'':D[k]))}">`;
+  if(String(PME).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===PME.slice(2));f=`<label>Deposit A$${inp('a','number','0.00')}</label><label>Note${inp('n','text','e.g. GoldPass')}</label>`;h=r?PMF[r.f][0]+' from '+dAU(r.from,{day:'numeric',month:'short',year:'numeric'})+'. Changes apply to coming deposits.':''}
   else{const e=PME==='new'?null:g.tx.find(x=>x&&x.id===PME);
-    f=`<label>Date${inp('d','date','')}</label><label>Amount A$${inp('a','number','0.00')}</label><label>Gold (${pmU()})${inp('q','number',pmU()==='g'?'e.g. 10':'e.g. 0.25')}</label><label>Note${inp('n','text','e.g. 1 oz bar')}</label>`;
-    if(PME==='new')f+=`<label class="pmw">Repeat<select data-pmf="f">${Object.keys(PMF).map(k=>`<option value="${k}"${(D.f||'o')===k?' selected':''}>${PMF[k][0]}</option>`).join('')}</select></label>`;
-    if(e&&e.rid){const r=g.rc.find(x=>x&&x.id===e.rid);h='From your '+(r?PMF[r.f][0].toLowerCase():'recurring')+' plan. Changes here are for this buy only.'}
-    else if(PME==='new')h='Leave the gold blank if you don\'t know it yet; it is counted at today\'s price until you add it.';
+    f=`<label>Date${inp('d','date','')}</label><label>Deposit A$${inp('a','number','0.00')}</label><label>Note${inp('n','text','e.g. GoldPass')}</label>`;
+    f+=PME==='new'?`<label>Repeat<select data-pmf="f">${Object.keys(PMF).map(k=>`<option value="${k}"${(D.f||'o')===k?' selected':''}>${PMF[k][0]}</option>`).join('')}</select></label>`:'<label></label>';
+    if(e&&+e.px>0)h=`Bought ${pmQs(pmOz(e))} at ${'A$'+Math.round(+e.px).toLocaleString('en-AU')}/oz.`+(e.rid?' From your plan; changes here are for this deposit only.':'');
+    else if(e)h='Waiting for the Perth Mint price for this date.';
+    else h='BMP Hub works out the gold from the Perth Mint price for this date.';
     if(e)del=`<button type="button" class="lpx pmdel" data-pm="del">Delete</button>`}
   return `<div class="pmfm"><div class="pmfg">${f}</div>${h?`<div class="pmh">${h}</div>`:''}<div class="pmfb">${del}<button type="button" class="lpx" data-pm="cancel">Cancel</button><button type="button" class="mini" data-pm="save">Save</button></div></div>`}
 function pmPanel(){const g=pmG(),S=pmSum(),L=S.L.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   const R=g.rc.filter(r=>r&&!r.x&&r.f!=='o'&&pmNext(r));
   const plans=R.map(r=>`<div class="pmpl"><span class="n">↻ ${pmAmt(+r.a||0)} ${PMF[r.f][0].toLowerCase()}${r.n?' · '+esc(r.n):''}</span><small>next ${dAU(pmNext(r))}</small><button type="button" class="lpx" data-pm="pe" data-id="${esc(r.id)}">Edit</button><button type="button" class="lpx" data-pm="ps" data-id="${esc(r.id)}">Stop</button></div>`).join('');
-  const rows=L.map(e=>`<div class="lpr pmr${PME===e.id?' on':''}" role="button" data-pm="e" data-id="${esc(e.id)}"><span>${dAU(e.d,{day:'numeric',month:'short',year:'2-digit'})}</span><span class="n">${e.rid?'↻ ':''}${esc(e.n||'Gold')}${+e.q>0?' · '+pmQs(+e.q):''}</span><b>${fmt(+e.a||0)}</b></div>`).join('');
+  const rows=L.map(e=>{const q=pmOz(e);return `<div class="lpr pmr${PME===e.id?' on':''}" role="button" data-pm="e" data-id="${esc(e.id)}"><span>${dAU(e.d,{day:'numeric',month:'short',year:'2-digit'})}</span><span class="n">${e.rid?'↻ ':''}${esc(e.n||'Deposit')} · ${q==null?'price pending':pmQs(q)}</span><b>${fmt(+e.a||0)}</b></div>`}).join('');
+  let er=null;try{er=localStorage.getItem('pmPxErr')}catch(e){}
+  const pt=S.px?`Price ${new Date(S.px.at).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})} from perthmint.com`:er?'No gold price yet: '+esc(String(er)):'Gold price comes from perthmint.com through BMP Hub Link';
   const gain=S.val==null?'':` · ${S.val>=S.inv?'up':'down'} <b class="${S.val>=S.inv?'cg':'cr'}">${fmt(Math.abs(S.val-S.inv))}</b>`;
-  return `<div class="card lpc pmc${PME?' pmfo':''}"><div class="lph"><span>Perth Mint · gold savings</span><span class="pmhb"><button type="button" class="lpx" data-pm="add">+ Add</button><button type="button" class="lpx" data-pm="set">Price</button><button type="button" class="lpx" data-pm="tog">Close</button></span></div>${PME?pmForm():''}${plans?`<div class="pmps">${plans}</div>`:''}<div class="lpl">${rows||'<div class="rn">No gold buys yet. Tap + Add.</div>'}</div><div class="lpf">${L.length} buy${L.length===1?'':'s'} · invested <b>${fmt(S.inv)}</b>${gain}</div></div>`}
+  return `<div class="card lpc pmc${PME?' pmfo':''}"><div class="lph"><span>Perth Mint · deposits</span><span class="pmhb"><button type="button" class="lpx" data-pm="add">+ Add</button><button type="button" class="lpx" data-pm="unit">${pmU()==='g'?'Show oz':'Show g'}</button><button type="button" class="lpx" data-pm="tog">Close</button></span></div>${PME?pmForm():''}${plans?`<div class="pmps">${plans}</div>`:''}<div class="lpl">${rows||'<div class="rn">No deposits yet. Tap + Add.</div>'}</div><div class="lpf">${L.length} deposit${L.length===1?'':'s'} · invested <b>${fmt(S.inv)}</b>${gain}<div class="pmpt">${pt}</div></div></div>`}
 function pmOpen(k){const g=pmG();PME=k;
-  if(k==='new')PMD={d:todayK(),a:'',q:'',n:'',f:'o'};
-  else if(k==='set'){const m=g.mp;PMD={p:m&&+m.p>0&&pmPx()&&pmPx().s==='typed by you'?(pmU()==='g'?(m.p/OZG).toFixed(2):m.p):'',u:pmU()}}
+  if(k==='new')PMD={d:todayK(),a:'',n:'',f:'o'};
   else if(String(k).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===k.slice(2));PMD=r?{a:r.a,n:r.n||''}:null;if(!r)PME=null}
-  else if(k){const e=g.tx.find(x=>x&&x.id===k);PMD=e?{d:e.d,a:e.a,q:pmIn(e.q),n:e.n||''}:null;if(!e)PME=null}
+  else if(k){const e=g.tx.find(x=>x&&x.id===k);PMD=e?{d:e.d,a:e.a,n:e.n||''}:null;if(!e)PME=null}
   else PMD=null}
 function pmSave(){const g=pmG(),D=PMD||{},a=Math.round((parseFloat(D.a)||0)*100)/100,now=Date.now();
   const bad=m=>{const x=$('earn').querySelector('.pmh');if(x)x.textContent=m;else{const f=$('earn').querySelector('.pmfg');if(f)f.insertAdjacentHTML('afterend','<div class="pmh">'+m+'</div>')}};
-  if(PME==='set'){const u=D.u==='g'?'g':'oz';if(u!==pmU()){g.u=u;g.uat=now}const p=parseFloat(D.p);
-    if(String(D.p||'').trim()!==''){if(!(p>0))return bad('Type a price above A$0, or leave it blank.');g.mp={p:u==='g'?p*OZG:p,at:now}}}
-  else{if(!(a>0))return bad('Type an amount above A$0.');const n=String(D.n||'').replace(/\s+/g,' ').trim().slice(0,60);
-    if(String(PME).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===PME.slice(2));if(r){r.a=a;r.n=n;r.at=now}}
-    else{const d=String(D.d||''),q=pmToOz(D.q);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return bad('Pick a date.');
-      if(PME==='new'){const f=PMF[D.f]?D.f:'o';if(f==='o')g.tx.push(Object.assign({id:pmId(),d,a,n,at:now},q?{q}:{}));else g.rc.push({id:pmId(),f,from:d,a,n,at:now})}
-      else{const e=g.tx.find(x=>x&&x.id===PME);if(e){e.d=d;e.a=a;e.n=n;if(q)e.q=q;else delete e.q;e.at=now}}}}
+  if(!(a>0))return bad('Type a deposit above A$0.');const n=String(D.n||'').replace(/\s+/g,' ').trim().slice(0,60);
+  if(String(PME).startsWith('p:')){const r=g.rc.find(x=>x&&x.id===PME.slice(2));if(r){r.a=a;r.n=n;r.at=now}}
+  else{const d=String(D.d||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return bad('Pick a date.');
+    if(PME==='new'){const f=PMF[D.f]?D.f:'o';if(f==='o')g.tx.push({id:pmId(),d,a,n,at:now});else g.rc.push({id:pmId(),f,from:d,a,n,at:now})}
+    else{const e=g.tx.find(x=>x&&x.id===PME);if(e){if(e.d!==d){delete e.px;delete e.q}e.d=d;e.a=a;e.n=n;e.at=now}}}
   PME=null;PMD=null;saveX();pmRun();render()}
 $('earn').addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.pmf;if(k&&PMD)PMD[k]=ev.target.value});
 $('earn').addEventListener('change',ev=>{const k=ev.target.dataset&&ev.target.dataset.pmf;if(k&&PMD)PMD[k]=ev.target.value});
 $('earn').addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pm]');if(!b)return;const k=b.dataset.pm,id=b.dataset.id,g=pmG();
-  if(k==='tog'){PM=!PM;PME=null;PMD=null}
+  if(k==='tog'){PM=!PM;PME=null;PMD=null;if(PM)pmFetch(false)}
   else if(k==='add')pmOpen('new');
-  else if(k==='set')pmOpen(PME==='set'?null:'set');
-  else if(k==='rf'){const s=b;s.textContent='Checking…';pmFetch(true).then(()=>{if(PME==='set'){render()}});return}
+  else if(k==='unit'){g.u=pmU()==='g'?'oz':'g';g.uat=Date.now();saveX()}
   else if(k==='e')pmOpen(PME===id?null:id);
   else if(k==='pe')pmOpen('p:'+id);
   else if(k==='cancel'){PME=null;PMD=null}
   else if(k==='save'){pmSave();return}
-  else if(k==='del'){const e=g.tx.find(x=>x&&x.id===PME);if(!e||!confirm('Delete this gold buy of '+fmt(+e.a||0)+'?'))return;e.x=1;e.at=Date.now();PME=null;PMD=null;saveX()}
-  else if(k==='ps'){const r=g.rc.find(x=>x&&x.id===id);if(!r||!confirm('Stop this '+PMF[r.f][0].toLowerCase()+' plan? Buys already added stay.'))return;r.to=todayK();r.at=Date.now();if(PME==='p:'+id){PME=null;PMD=null}saveX()}
+  else if(k==='del'){const e=g.tx.find(x=>x&&x.id===PME);if(!e||!confirm('Delete this deposit of '+fmt(+e.a||0)+'?'))return;e.x=1;e.at=Date.now();PME=null;PMD=null;saveX()}
+  else if(k==='ps'){const r=g.rc.find(x=>x&&x.id===id);if(!r||!confirm('Stop this '+PMF[r.f][0].toLowerCase()+' plan? Deposits already added stay.'))return;r.to=todayK();r.at=Date.now();if(PME==='p:'+id){PME=null;PMD=null}saveX()}
   else return;
   render();
   if(PM){const c=$('earn').querySelector(PME?'.pmfm':'.pmc');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})}});
