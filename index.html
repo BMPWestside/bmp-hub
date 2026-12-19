@@ -1046,7 +1046,7 @@ html body #earn .salc+.salc{margin-top:6px}
 /* Perth Mint gold tile (Salary page) */
 html body #earn .lpdiv.pmdv{margin:10px 4px 8px}
 html body #earn .pmtile{position:relative;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto;align-items:center;gap:2px 8px;padding:12px 16px;border-radius:22px;cursor:pointer;
-  border:2px solid #e2b857;background:linear-gradient(150deg,rgba(226,184,87,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.02)),rgba(8,20,50,.28);
+  border:2px solid #e2b857;background:linear-gradient(150deg,rgba(255,222,140,.32),rgba(226,184,87,.18) 50%,rgba(200,160,70,.24)),rgba(70,52,18,.22);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
 html body #earn .pmtile.on{box-shadow:0 0 0 2px rgba(226,184,87,.45),0 6px 18px rgba(0,0,0,.28)}
 html body #earn .pmq{grid-column:1;grid-row:1;font-size:19px;font-weight:800;color:#fff;white-space:nowrap}
@@ -3215,12 +3215,27 @@ function pmPx(){const f=pmJ('pmPx',null);return f&&+f.p>0?{p:+f.p,at:+f.at||0,s:
 /* price for a date: the day's recorded price, else the nearest earlier day within 10 days, else null */
 function pmPxOn(d){const H=pmJ('pmPxH',{});if(+H[d]>0)return +H[d];const ks=Object.keys(H).filter(k=>k<=d&&+H[k]>0).sort();const k=ks[ks.length-1];
   if(k&&(new Date(d+'T00:00')-new Date(k+'T00:00'))/864e5<=10)return +H[k];return null}
-async function pmFetch(force){if(window.BMP_VIEW||typeof gasOp!=='function'||typeof ntLink!=='function'||!ntLink())return;const f=pmPx();
-  if(!force&&(PMQ&&Date.now()-PMQ<60000||(f&&Date.now()-f.at<15*60000)))return;PMQ=Date.now();
-  try{const d=await gasOp('goldPrice');if(d&&+d.p>0){localStorage.setItem('pmPx',JSON.stringify({p:+d.p,at:Date.now(),s:'perthmint.com'}));
-      const H=Object.assign(pmJ('pmPxH',{}),d.hist&&typeof d.hist==='object'?d.hist:{});H[todayK()]=+d.p;localStorage.setItem('pmPxH',JSON.stringify(H));
-      localStorage.removeItem('pmPxErr');pmFill();if(cf==='sal')render()}}
-  catch(e){try{localStorage.setItem('pmPxErr',String(e&&e.message||e).slice(0,80))}catch(x){}if(cf==='sal'&&PM)render()}}
+function pmSet(p,src,hist){localStorage.setItem('pmPx',JSON.stringify({p,at:Date.now(),s:src}));
+  const H=Object.assign(pmJ('pmPxH',{}),hist&&typeof hist==='object'?hist:{});H[todayK()]=p;localStorage.setItem('pmPxH',JSON.stringify(H))}
+/* backup: world gold price in A$ per ounce from xaus.com (free, made for apps), used when BMP Hub Link can't get Perth Mint's price */
+async function pmSpot(){const r=await fetch('https://xaus.com/api/v1/spot?currency=AUD&unit=oz&compact=1',{cache:'no-store'});if(!r.ok)throw new Error('backup price answered '+r.status);
+  const j=await r.json(),x=j&&j.xau,p=x&&+x.price;if(!(p>0)||String(x.currency).toUpperCase()!=='AUD')throw new Error('backup price not readable');
+  const fx=+j.spot_usd_oz>0?p/(+j.spot_usd_oz):null;return{p:Math.round(p*100)/100,fx}}
+/* past daily prices from xaus.com (US$ closes turned into A$ at today's rate), once a day, only for days Perth Mint has no price */
+async function pmSpotHist(fx){if(!(fx>0)||localStorage.getItem('pmHxDay')===todayK())return;
+  try{const r=await fetch('https://xaus.com/api/v1/history?days=370',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    const find=o=>Array.isArray(o)?o:o&&typeof o==='object'?Object.values(o).map(find).find(a=>a&&a.length)||null:null;
+    const L=(find(j)||[]).filter(o=>o&&/^\d{4}-\d{2}-\d{2}/.test(String(o.d||o.date||''))&&+(o.c||o.close)>0);if(!L.length)return;
+    const H=pmJ('pmPxH',{});L.forEach(o=>{const d=String(o.d||o.date).slice(0,10);if(!(+H[d]>0))H[d]=Math.round(+(o.c||o.close)*fx*100)/100});
+    localStorage.setItem('pmPxH',JSON.stringify(H));localStorage.setItem('pmHxDay',todayK())}catch(e){}}
+async function pmFetch(force){if(window.BMP_VIEW)return;const f=pmPx();
+  if(!force&&(PMQ&&Date.now()-PMQ<60000||(f&&Date.now()-f.at<15*60000)))return;PMQ=Date.now();let ok=false,er='';
+  if(typeof gasOp==='function'&&typeof ntLink==='function'&&ntLink()){
+    try{const d=await gasOp('goldPrice');if(d&&+d.p>0){pmSet(+d.p,'perthmint.com',d.hist);ok=true}else er='no price from BMP Hub Link'}catch(e){er=String(e&&e.message||e).slice(0,80)}}
+  else er='BMP Hub Link not connected on this phone';
+  try{const s=await pmSpot();if(!ok)pmSet(s.p,'spot');ok=true;pmSpotHist(s.fx).then(()=>{if(pmFill()&&cf==='sal')render()})}catch(e){if(!ok)er+=(er?'; ':'')+String(e&&e.message||e).slice(0,60)}
+  try{if(ok&&!er)localStorage.removeItem('pmPxErr');else localStorage.setItem('pmPxErr',er)}catch(x){}
+  if(ok){pmFill();if(cf==='sal')render()}}
 /* give each deposit the price for its date once a price is known (kept with the deposit so it never moves) */
 function pmFill(){const g=pmG(),now=pmPx();let ch=false;g.tx.forEach(e=>{if(!e||e.x||+e.px>0||+e.q>0)return;const p=pmPxOn(e.d)||(now?now.p:null);if(p){e.px=p;ch=true}});if(ch)saveX();return ch}
 function pmOcc(r,k){const[y,m,d]=String(r.from).split('-').map(Number);
