@@ -3110,19 +3110,19 @@ function pfmList(){const fy=pfmFy();return entries.filter(e=>isPers(e)&&info(e.d
 function pfmHtml(){const L=pfmList();if(!L.length)return '';const t=L.reduce((a,e)=>a+e.x,0);
   return `<div class="card top tgc one pfm"><div class="tg r1 ln lpb${LP==='me'?' lpon':''}" data-lp="me" role="button"><span>Paid for me · FY${String(pfmFy()).slice(2)}</span><div class="pfs">${L.length} personal buy${L.length>1?'s':''} · not in totals</div><span><b>${'A$'+Math.round(t).toLocaleString('en-AU')}</b></span></div></div>`}
 function lpHtml(){if(!LP)return '';
-  const rows=[];let tot=0,title='',foot='';
+  const rows=[];let tot=0,title='',foot='',hd='';
   if(LP==='me'){title='Paid for me · FY'+String(pfmFy()).slice(2);
     pfmList().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).forEach(e=>{tot+=e.x;rows.push(`<div class="lpr"><span>${dAU(e.d)}</span><span class="n">${esc(e.note||e.cat||'Personal')}</span><b>${fmt(e.x)}</b></div>`)});
-    foot=''}
+    hd=`Total <b>${fmt(tot)}</b>`}
   else if(LP==='car'){title='Car loan repayments';
     const L=entries.filter(e=>e.x&&/^car repayment/i.test(e.cat||'')).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     L.forEach(e=>{tot+=e.x;rows.push(`<div class="lpr"><span>${dAU(e.d)}</span><span class="n">${esc(e.note||e.cat||'Car repayment')}</span><b>${fmt(e.x)}</b></div>`)});
-    foot=`Paid so far <b>${fmt(tot)}</b>`}
+    hd=`Total: <b>${fmt(tot)}</b>`}
   else{title='Director loan';
     const L=entries.filter(e=>e.ln).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
     L.forEach(e=>{tot+=e.ln;rows.push(`<div class="lpr"><span>${dAU(e.d)}</span><span class="n">${e.ln<0?'Repaid to you':'From you'}${e.note?' - '+esc(e.note):''}</span><b class="${e.ln<0?'cg':'cr'}">${e.ln<0?'-':'+'}${fmt(Math.abs(e.ln))}</b></div>`)});
-    foot=`Balance <b>${fmt(Math.abs(tot))}</b> ${tot<0?'overdrawn':'owed to you'}`}
-  return `<div class="lpdiv"></div><div class="card lpc${LP==='me'?' lpme':''}"><div class="lph"><span>${title}</span>${LP==='me'?`<span class="lpt">Total <b>${fmt(tot)}</b></span>`:''}<button type="button" class="lpx" data-lp="close">Close</button></div><div class="lpl">${rows.join('')||'<div class="rn">No transactions yet</div>'}</div>${foot?`<div class="lpf">${foot}</div>`:''}</div><div class="lpdiv"></div>`}
+    hd=`Balance: <b${tot<0?' class="cr"':''}>${tot<0?'-':''}${fmt(Math.abs(tot))}</b>`}
+  return `<div class="lpdiv"></div><div class="card lpc${LP==='me'?' lpme':''}"><div class="lph"><span>${title}</span>${hd?`<span class="lpt">${hd}</span>`:''}<button type="button" class="lpx" data-lp="close">Close</button></div><div class="lpl">${rows.join('')||'<div class="rn">No transactions yet</div>'}</div>${foot?`<div class="lpf">${foot}</div>`:''}</div><div class="lpdiv"></div>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-lp]');if(!b||!$('earn')||!$('earn').contains(b))return;
   const k=b.dataset.lp;LP=(k==='close'||LP===k)?null:k;render();
   if(LP){const d=$('earn').querySelector('.lpc');if(d)d.scrollIntoView({block:'nearest',behavior:'smooth'})}});
